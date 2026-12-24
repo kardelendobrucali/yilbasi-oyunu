@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>2026 Yılbaşı Oyun Merkezi</title>
+  <title>2027 Yılbaşı Oyun Merkezi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -381,7 +381,15 @@
     const DEFAULT_ROOM_DATA = {
       activeGame: "bingo", turnIndex: 0, turnDeadline: 0, turnSeconds: 25, players: {},
       gifts: { lastOpen: null, history: [] },
-      bingo: { phase: "write", secrets: {}, board: [], selectedIndex: null, bingoCount: 0, lastBingoText: "" },
+      bingo: {
+  phase: "write",
+  secrets: {},
+  boardsByPlayer: {}, // { [sessionId]: [ { id, text, ownerName, ownerId, matchedName, matchedBy }, ...9 ] }
+  roundId: 0,
+  selectedIndex: null,
+  bingoCount: 0,
+  lastBingoText: ""
+},
       lawyer: { duration: 20, topics: ["Ananaslı pizza yılbaşı sofrasının kralıdır", "Sabah 5 alarmı kurmak stratejidir", "Sesli mesajlar 2x dinlenmeli"], topicIndex: 0, lawyerA: "", lawyerB: "", endsAt: 0, votes: {} },
       bomb: { topics: ["Kışın içilen sıcak şeyler", "Grupta en çok duyulan bahane", "Yılbaşında yenilen tatlılar"], topic: "Kışın içilen sıcak şeyler", holderId: "", endsAt: 0, running: false, explodedName: "" },
       wheel: { items: ["İtiraf: 2026'daki en saçma harcaman?", "Görev: Sağındakini 10 sn öv", "Joker: Pas hakkı", "Güvenli: Kurabiye molası!"], angle: 0, spinning: false, result: "" },
@@ -571,43 +579,172 @@
     function skipTurn() { advanceTurn(); }
 
     // --- Oyun aksiyonları (öncekiyle aynı, tam uyumlu) ---
-    function submitBingoSecrets() {
-      if (!session.name) return openJoinModal();
-      const s1 = document.getElementById("secret1").value.trim(), s2 = document.getElementById("secret2").value.trim();
-      if (!s1 || !s2) return showToast("İki gizli özellik de yazmalısın.");
-      roomRef.child("bingo/secrets/" + session.sessionId).set({ name: session.name, items: [s1, s2] });
-      showToast("Gizli kartların kilitlendi!");
+  function submitBingoSecrets() {
+  if (!session.name) return openJoinModal();
+  const s1 = (document.getElementById("secret1")?.value || "").trim();
+  if (!s1) return showToast("Lütfen tek cümlelik bir özellik yaz.");
+  roomRef.child("bingo/secrets/" + session.sessionId).set({
+    name: session.name,
+    items: [s1]
+  });
+  showToast("Tek cümlelik kartın kilitlendi!");
+}
+
+function buildBingoPool() {
+  const pool = [];
+  for (const [ownerId, entry] of Object.entries(roomState.bingo.secrets || {})) {
+    const first = (entry.items || [])[0];
+    if (first) {
+      pool.push({
+        id: `${ownerId}_0`,
+        text: first,
+        ownerName: entry.name,
+        ownerId,
+        matchedName: "",
+        matchedBy: ""
+      });
     }
-    function buildBingoBoard() {
-      const pool = [];
-      for (const [ownerId, entry] of Object.entries(roomState.bingo.secrets || {})) {
-        (entry.items || []).forEach((text, i) => { if (text) pool.push({ id: `${ownerId}_${i}`, text, ownerName: entry.name, ownerId, matchedName: "", matchedBy: "" }); });
-      }
-      const jokers = ["Yılbaşı gecesi en son uyuyan", "Şarjı %5'in altında gezen", "Yeni yıl kararını şubat ayında unutan", "En hızlı sesli mesaj atan"];
-      let j = 0;
-      while (pool.length < 18) { pool.push({ id: "j_" + j, text: jokers[j % jokers.length], ownerName: "Yılbaşı Jokeri", ownerId: "joker", matchedName: "", matchedBy: "" }); j++; }
-      const board = pool.sort(() => Math.random() - 0.5).slice(0, 18);
-      roomRef.child("bingo").update({ phase: "play", board, selectedIndex: null, bingoCount: 0, lastBingoText: "" });
-      roomRef.update({ turnIndex: 0, turnDeadline: Date.now() + (roomState.turnSeconds || 25) * 1000 });
+  }
+  const jokers = [
+    "Yılbaşı gecesi en son uyuyan",
+    "Şarjı %5'in altında gezen",
+    "Yeni yıl kararını şubat ayında unutan",
+    "En hızlı sesli mesaj atan",
+    "Sofradaki tatlıya ilk saldıran",
+    "Fotoğrafta gözü kapalı çıkan",
+    "Geç kalmayı sanat yapan",
+    "Saat 00:00'da mesaj yağdıran",
+    "Kedi görürse duramayan"
+  ];
+  let j = 0;
+  while (pool.length < 9) {
+    pool.push({
+      id: "j_" + j,
+      text: jokers[j % jokers.length],
+      ownerName: "Yılbaşı Jokeri",
+      ownerId: "joker",
+      matchedName: "",
+      matchedBy: ""
+    });
+    j++;
+  }
+  return pool;
+}
+
+function shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const r = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[r]] = [copy[r], copy[i]];
+  }
+  return copy;
+}
+
+function dealNewBingoRound() {
+  if (!roomRef) return;
+  const pool = buildBingoPool();
+  const players = getPlayerList();
+  const roundId = (roomState.bingo.roundId || 0) + 1;
+  const boardsByPlayer = {};
+
+  // Her oyuncuya birbirinden farklı rastgele 9'luk (3x3) tahta ata
+  const usedSignatures = new Set();
+  const targets = players.length ? players.map(p => p.id) : [session.sessionId];
+
+  for (const pid of targets) {
+    let picked = shuffleArray(pool).slice(0, 9);
+    let sig = picked.map(x => x.id).join("|");
+    let guard = 0;
+    while (usedSignatures.has(sig) && guard < 12) {
+      picked = shuffleArray(pool).slice(0, 9);
+      sig = picked.map(x => x.id).join("|");
+      guard++;
     }
-    function checkBingoLines(board) {
-      let lines = 0;
-      for (let r = 0; r < 6; r++) { const s = board.slice(r * 3, r * 3 + 3); if (s.length === 3 && s.every(c => c && c.matchedName)) lines++; }
-      for (let c = 0; c < 3; c++) if ([0,3,6,9,12,15].every(k => board[c + k]?.matchedName)) lines++;
-      return lines;
-    }
-    function confirmBingoMatch(idx) {
-      if (!isMyTurn()) return showToast("Sıra sende değil.");
-      const guess = (document.getElementById("bingoGuessSelect")?.value || selectedBingoGuess || "").trim();
-      if (!guess) return showToast("Önce bir kişi seç.");
-      const board = structuredClone(roomState.bingo.board || []);
-      if (!board[idx]) return;
-      board[idx].matchedName = guess; board[idx].matchedBy = session.name;
-      const lines = checkBingoLines(board);
-      const updates = { "bingo/board": board, "bingo/selectedIndex": null };
-      if (lines > (roomState.bingo.bingoCount || 0)) { updates["bingo/bingoCount"] = lines; updates["bingo/lastBingoText"] = `${session.name} ${lines}. sırayı tamamladı! BİNGO!`; playTone("bingo"); launchConfetti(); }
-      roomRef.update(updates); advanceTurn();
-    }
+    usedSignatures.add(sig);
+    boardsByPlayer[pid] = picked.map(c => ({ ...c, matchedName: "", matchedBy: "" }));
+  }
+
+  roomRef.child("bingo").update({
+    phase: "play",
+    boardsByPlayer,
+    roundId,
+    selectedIndex: null,
+    bingoCount: 0,
+    lastBingoText: ""
+  });
+  roomRef.update({
+    turnIndex: 0,
+    turnDeadline: Date.now() + (roomState.turnSeconds || 25) * 1000
+  });
+  showToast(`El #${roundId}: Herkese farklı 3×3 kartlar dağıtıldı!`);
+}
+
+const _pendingBoardDeals = new Set();
+
+function getMyBingoBoard() {
+  const b = roomState.bingo || {};
+  const map = b.boardsByPlayer || {};
+  if (map[session.sessionId]) return map[session.sessionId];
+
+  if (b.phase === "play" && roomRef && !_pendingBoardDeals.has(session.sessionId)) {
+    _pendingBoardDeals.add(session.sessionId);
+    const pool = buildBingoPool();
+    const fresh = shuffleArray(pool).slice(0, 9).map(c => ({ ...c, matchedName: "", matchedBy: "" }));
+    roomRef.child("bingo/boardsByPlayer/" + session.sessionId).set(fresh).finally(() => {
+      _pendingBoardDeals.delete(session.sessionId);
+    });
+    return fresh;
+  }
+  return [];
+}
+
+function checkBingoLines3x3(board) {
+  let lines = 0;
+  // 3 yatay satır
+  for (let r = 0; r < 3; r++) {
+    const row = board.slice(r * 3, r * 3 + 3);
+    if (row.length === 3 && row.every(c => c && c.matchedName)) lines++;
+  }
+  // 3 dikey sütun
+  for (let c = 0; c < 3; c++) {
+    if ([0, 3, 6].every(k => board[c + k]?.matchedName)) lines++;
+  }
+  // 2 çapraz
+  if (board[0]?.matchedName && board[4]?.matchedName && board[8]?.matchedName) lines++;
+  if (board[2]?.matchedName && board[4]?.matchedName && board[6]?.matchedName) lines++;
+  return lines;
+}
+
+function confirmBingoMatch(idx) {
+  if (!isMyTurn()) return showToast("Sıra sende değil.");
+  const guess = (document.getElementById("bingoGuessSelect")?.value || selectedBingoGuess || "").trim();
+  if (!guess) return showToast("Önce bir kişi seç.");
+
+  const myBoard = structuredClone(getMyBingoBoard());
+  const target = myBoard[idx];
+  if (!target) return;
+
+  target.matchedName = guess;
+  target.matchedBy = session.name;
+
+  const lines = checkBingoLines3x3(myBoard);
+  const prevLines = Number(roomState.bingo?.playerBingoLines?.[session.sessionId] || 0);
+  const updates = {
+    ["bingo/boardsByPlayer/" + session.sessionId]: myBoard,
+    ["bingo/playerBingoLines/" + session.sessionId]: Math.max(prevLines, lines),
+    "bingo/selectedIndex": null
+  };
+
+  if (lines > prevLines) {
+    updates["bingo/bingoCount"] = (roomState.bingo?.bingoCount || 0) + 1;
+    updates["bingo/lastBingoText"] = `${session.name} 3×3'te ${lines}. sırayı tamamladı! BİNGO!`;
+    playTone("bingo");
+    launchConfetti();
+  }
+
+  roomRef.update(updates);
+  advanceTurn();
+}
     function startLawyerRound() {
       const a = document.getElementById("lawyerA").value, b = document.getElementById("lawyerB").value;
       if (!a || !b || a === b) return showToast("İki farklı avukat seç.");
@@ -778,37 +915,59 @@
     }
 
     function renderBingo(container, players) {
-      const b = roomState.bingo || {}, mySecret = (b.secrets || {})[session.sessionId];
-      let html = `<div class="card"><div class="row-gap" style="justify-content:space-between;"><h2 class="serif">Kişi Özellikleri Bingosu (6×3)</h2><button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button></div>
-        <p class="muted mt-2">Kilitlenen: <strong>${Object.keys(b.secrets || {}).length}</strong> • Bingo: <strong>${b.bingoCount || 0}</strong></p>
-        ${b.lastBingoText ? `<div class="pill active-turn mt-2">🎉 ${escapeHtml(b.lastBingoText)}</div>` : ""}
-        <div class="row-gap mt-3">
-          <button class="btn btn-soft btn-sm" onclick="roomRef.child('bingo/phase').set('write')">1. Gizli Yazım</button>
-          <button class="btn btn-pine btn-sm" onclick="buildBingoBoard()">2. 18 Kartı Karıştır</button>
-          <button class="btn btn-gold btn-sm" onclick="roomRef.child('bingo/phase').set('reveal')">Gerçek Sahipleri Aç</button>
-        </div></div>`;
-      if (b.phase === "write") {
-        html += `<div class="card"><h3 class="serif">Gizli Özelliklerin</h3>
-          <div class="field mt-3"><label>1. Özellik</label><input id="secret1" type="text" value="${escapeHtml(mySecret?.items?.[0] || "")}" /></div>
-          <div class="field"><label>2. Özellik</label><input id="secret2" type="text" value="${escapeHtml(mySecret?.items?.[1] || "")}" /></div>
-          <button class="btn btn-primary" onclick="submitBingoSecrets()">Kartlarımı Kilitle</button></div>`;
-      } else {
-        const board = b.board || [], sel = b.selectedIndex;
-        html += `<div class="card"><div class="row-gap">
+  const b = roomState.bingo || {};
+  const mySecret = (b.secrets || {})[session.sessionId];
+  let html = `
+    <div class="card">
+      <div class="row-gap" style="justify-content:space-between;">
+        <h2 class="serif">Kişi Özellikleri Bingosu (3×3)</h2>
+        <button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button>
+      </div>
+      <p class="muted mt-2">
+        El: <strong>#${b.roundId || 0}</strong> • Kilitlenen: <strong>${Object.keys(b.secrets || {}).length}</strong> • Bingo: <strong>${b.bingoCount || 0}</strong>
+      </p>
+      ${b.lastBingoText ? `<div class="pill active-turn mt-2">🎉 ${escapeHtml(b.lastBingoText)}</div>` : ""}
+      <div class="row-gap mt-3">
+        <button class="btn btn-soft btn-sm" onclick="roomRef.child('bingo/phase').set('write')">1. Tek Cümle Yaz</button>
+        <button class="btn btn-pine btn-sm" onclick="dealNewBingoRound()">Yeni El (Random 3×3 Dağıt)</button>
+        <button class="btn btn-gold btn-sm" onclick="roomRef.child('bingo/phase').set('reveal')">Gerçek Sahipleri Aç</button>
+      </div>
+    </div>`;
+
+  if (b.phase === "write") {
+    html += `
+      <div class="card">
+        <h3 class="serif">Tek Cümlelik Gizli Özelliğin</h3>
+        <div class="field mt-3">
+          <label>Senin Özelliğin (Tek Cümle)</label>
+          <input id="secret1" type="text" maxlength="120" value="${escapeHtml(mySecret?.items?.[0] || "")}" placeholder="Örn: Alarmı 6 kez erteleyip yine geç kalan" />
+        </div>
+        <button class="btn btn-primary" onclick="submitBingoSecrets()">Kartımı Kilitle</button>
+      </div>`;
+  } else {
+    const board = getMyBingoBoard();
+    const sel = b.selectedIndex;
+    html += `
+      <div class="card">
+        <div class="row-gap">
           <select id="bingoGuessSelect" style="flex:1;" onchange="selectedBingoGuess = this.value">
             <option value="">Kişi seç...</option>
             ${players.map(p => `<option value="${escapeHtml(p.name)}" ${selectedBingoGuess === p.name ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
           </select>
           <button class="btn btn-primary btn-sm" ${sel == null || !isMyTurn() ? "disabled" : ""} onclick="confirmBingoMatch(${sel})">Onayla</button>
-        </div><div class="bingo-grid">${board.map((cell, i) => `
-          <button class="bingo-cell ${cell.matchedName ? "matched" : ""} ${sel === i ? "selected" : ""}" onclick="roomRef.child('bingo/selectedIndex').set(${i})">
-            <div class="bingo-text">${escapeHtml(cell.text)}</div>
-            ${cell.matchedName ? `<div class="bingo-owner">✓ ${escapeHtml(cell.matchedName)}</div>` : `<div class="muted" style="font-size:10.5px;">#${i + 1}</div>`}
-            ${b.phase === "reveal" ? `<div class="bingo-real">Sahibi: ${escapeHtml(cell.ownerName)}</div>` : ""}
-          </button>`).join("")}</div></div>`;
-      }
-      container.innerHTML = html;
-    }
+        </div>
+        <div class="bingo-grid">
+          ${board.map((cell, i) => `
+            <button class="bingo-cell ${cell.matchedName ? "matched" : ""} ${sel === i ? "selected" : ""}" onclick="roomRef.child('bingo/selectedIndex').set(${i})">
+              <div class="bingo-text">${escapeHtml(cell.text)}</div>
+              ${cell.matchedName ? `<div class="bingo-owner">✓ ${escapeHtml(cell.matchedName)}</div>` : `<div class="muted" style="font-size:10.5px;">#${i + 1}</div>`}
+              ${b.phase === "reveal" ? `<div class="bingo-real">Sahibi: ${escapeHtml(cell.ownerName)}</div>` : ""}
+            </button>`).join("")}
+        </div>
+      </div>`;
+  }
+  container.innerHTML = html;
+}
 
     function renderLawyer(container, players) {
       const l = roomState.lawyer || {}, topic = (l.topics || [])[l.topicIndex || 0] || "Başlık yok", votes = Object.values(l.votes || {});
