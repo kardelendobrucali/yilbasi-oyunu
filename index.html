@@ -1475,18 +1475,7 @@ function renderLawyer(container, players) {
     if (currentView === "bingo") render();
   }
 }
-      const lawyer = roomState.lawyer;
-  if (lawyer?.endsAt) {
-    const lRem = Math.max(0, Math.ceil((Number(lawyer.endsAt) - now) / 1000));
-    const lChip = document.getElementById("lawyerTimerChip");
-    if (lChip) {
-      lChip.textContent = `${lRem}s`;
-      lChip.className = "timer-chip" + (lRem > 0 && lRem <= 5 ? " danger" : "");
-    }
-    if (now >= Number(lawyer.endsAt) && !lawyer.revealed && currentView === "lawyer" && roomRef) {
-      roomRef.child("lawyer/revealed").set(true);
-    }
-  }
+      
       const bomb = roomState.bomb;
       if (bomb && bomb.running && bomb.endsAt && now >= bomb.endsAt && bomb.holderId === session.sessionId) {
         roomRef?.child("bomb").update({ running: false, explodedName: session.name }); playTone("boom"); launchConfetti();
