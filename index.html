@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026 Yılbaşı Oyun Merkezi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #fff8f0;
+      --cream-2: #f7eadc;
+      --card: rgba(255, 253, 249, 0.94);
+      --ink: #2c161b;
+      --muted: #6e4e54;
+      --bordeaux: #7a1f36;
+      --bordeaux-dark: #571224;
+      --pine: #1f5c47;
+      --pine-soft: #e4f3ec;
+      --gold: #c98a2e;
+      --gold-soft: #fff0d1;
+      --candy: #d95d7b;
+      --candy-soft: #ffe4eb;
+      --border: rgba(122, 31, 54, 0.14);
+      --shadow: 0 12px 30px rgba(74, 24, 38, 0.10);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(217, 93, 123, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(31, 92, 71, 0.15), transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(201, 138, 46, 0.18), transparent 52%),
+        linear-gradient(180deg, #fdf4e8 0%, #f7e6d4 100%);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: "Fraunces", Georgia, serif;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    #snowCanvas, #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      width: 100%;
+      height: 100%;
+    }
+    #snowCanvas { z-index: 1; opacity: 0.75; }
+    #confettiCanvas { z-index: 60; }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 14px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .ribbon {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--bordeaux), var(--candy));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 6px 16px rgba(122, 31, 54, 0.25);
+    }
+    .brand-title { font-size: 16px; font-weight: 700; color: var(--bordeaux-dark); }
+    .brand-sub { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #9ca3af; display: inline-block;
+    }
+    .dot.live { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2); }
+    .dot.warn { background: var(--gold); }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--bordeaux), var(--candy));
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(122, 31, 54, 0.22);
+    }
+    .btn-pine {
+      background: linear-gradient(135deg, var(--pine), #2d7d62);
+      color: #fff;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #e4ab4d);
+      color: #2c161b;
+    }
+    .btn-soft {
+      background: var(--cream-2);
+      color: var(--bordeaux-dark);
+      border: 1px solid var(--border);
+    }
+    .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 11px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-top: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      text-align: center;
+      padding: 24px 18px;
+      background:
+        linear-gradient(145deg, rgba(122, 31, 54, 0.96), rgba(31, 92, 71, 0.94));
+      color: #fff8f0;
+      border-radius: 26px;
+      margin-top: 14px;
+      box-shadow: 0 16px 36px rgba(61, 17, 30, 0.22);
+    }
+    .hero p { color: rgba(255, 248, 240, 0.88); margin: 8px auto 0; max-width: 520px; font-size: 14px; line-height: 1.5; }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill {
+      background: var(--cream-2);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .pill.active-turn {
+      background: var(--pine-soft);
+      border-color: var(--pine);
+      color: var(--pine);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .game-tile {
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .game-tile:hover { transform: translateY(-2px); border-color: var(--candy); }
+    .game-badge {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--candy-soft);
+      color: var(--bordeaux-dark);
+    }
+    .game-badge.pine { background: var(--pine-soft); color: var(--pine); }
+    .game-badge.gold { background: var(--gold-soft); color: #7a4b07; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--bordeaux); }
+
+    .turn-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: linear-gradient(90deg, var(--gold-soft), var(--candy-soft));
+      border: 1px solid rgba(201, 138, 46, 0.35);
+      margin-top: 12px;
+    }
+    .timer-chip {
+      font-weight: 800;
+      font-size: 15px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bordeaux-dark);
+      color: #fff;
+      min-width: 72px;
+      text-align: center;
+    }
+    .timer-chip.danger { background: #b91c1c; animation: pulse 0.7s infinite; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+    /* 6x3 Bingo Grid */
+    .bingo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 12px;
+    }
+    .bingo-cell {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 8px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .bingo-cell:hover:not(:disabled) { border-color: var(--bordeaux); transform: translateY(-1px); }
+    .bingo-cell.matched {
+      background: var(--pine-soft);
+      border-color: var(--pine);
+    }
+    .bingo-cell.selected {
+      outline: 3px solid var(--gold);
+    }
+    .bingo-text { font-size: 12px; font-weight: 600; line-height: 1.35; }
+    .bingo-owner {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--pine);
+      background: #fff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+    .bingo-real {
+      font-size: 10.5px;
+      color: var(--bordeaux);
+      font-weight: 700;
+    }
+
+    /* Wheel */
+    .wheel-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin: 12px 0;
+    }
+    .wheel-pointer {
+      width: 0; height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid var(--bordeaux-dark);
+      margin-bottom: -18px;
+      z-index: 3;
+    }
+    #wheelCanvas {
+      width: 260px;
+      height: 260px;
+      max-width: 74vw;
+      max-height: 74vw;
+      border-radius: 50%;
+      box-shadow: 0 12px 28px rgba(44, 22, 27, 0.22);
+      border: 6px solid #fff;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .option-btn.correct { background: var(--pine-soft); border-color: var(--pine); color: var(--pine); }
+    .option-btn.wrong { background: var(--candy-soft); border-color: var(--bordeaux); color: var(--bordeaux-dark); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 13, 19, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--cream);
+      border-radius: 24px;
+      padding: 20px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 86vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--bordeaux-dark);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      z-index: 80;
+      transition: transform 0.24s ease;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .muted { color: var(--muted); font-size: 13px; }
+    .row-gap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .mt-2 { margin-top: 10px; }
+    .mt-3 { margin-top: 14px; }
+    .list-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand" onclick="setView('home')">
+        <div class="ribbon">🎄</div>
+        <div>
+          <div class="brand-title">2026 Yılbaşı Oyun Merkezi</div>
+          <div class="brand-sub">
+            <span class="dot" id="connDot"></span>
+            <span id="connText">Bağlanıyor...</span>
+            <span id="roomLabel"></span>
+          </div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-soft btn-sm" onclick="toggleSound()" id="soundBtn">🔊 Ses Açık</button>
+        <button class="btn btn-soft btn-sm" onclick="openEditor()">⚙️ Düzenle</button>
+        <button class="btn btn-soft btn-sm" onclick="openJoinModal()">🚪 Oda</button>
+      </div>
+    </header>
+
+    <div id="turnBanner" class="turn-banner" style="display:none;">
+      <div>
+        <div style="font-size:11.5px;font-weight:700;color:var(--muted);">AKTİF SIRA</div>
+        <div style="font-size:15px;font-weight:800;color:var(--bordeaux-dark);" id="bannerTurnText">-</div>
+      </div>
+      <div class="row-gap">
+        <div class="timer-chip" id="bannerTimer">--s</div>
+        <button class="btn btn-soft btn-sm" onclick="skipTurn()">Sırayı Geç</button>
+      </div>
+    </div>
+
+    <main id="viewContainer"></main>
+  </div>
+
+  <!-- Join / Identity Modal -->
+  <div class="modal-backdrop" id="joinModal">
+    <div class="modal-card">
+      <h2 class="serif">Odaya Katıl</h2>
+      <p class="muted mt-2">Her telefon kendi oturumunda oynar. Sadece kendi adını gir; oda kodunu arkadaşlarınla aynı yaz.</p>
+      <div class="field mt-3">
+        <label>Oda Kodu</label>
+        <input type="text" id="inputRoomCode" placeholder="Örn: YIL2026" maxlength="18" />
+      </div>
+      <div class="field">
+        <label>Senin Adın</label>
+        <input type="text" id="inputPlayerName" placeholder="Örn: Kardelen" maxlength="24" />
+      </div>
+      <div class="row-gap mt-3">
+        <button class="btn btn-primary" style="flex:1;" onclick="saveJoin()">Odaya Gir</button>
+        <button class="btn btn-soft" onclick="closeModal('joinModal')">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Editor Modal -->
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal-card">
+      <h2 class="serif">Oyun İçeriklerini Düzenle</h2>
+      <p class="muted mt-2">Şeytanın Avukatı, Çark, Trivia ve Bomba listeleri odaya kaydedilir.</p>
+
+      <div class="field mt-3">
+        <label>Şeytanın Avukatı Süresi (saniye)</label>
+        <input type="number" id="editLawyerSec" min="5" max="120" value="20" />
+      </div>
+      <div class="field">
+        <label>Şeytanın Avukatı Başlıkları (her satıra 1 başlık)</label>
+        <textarea id="editLawyerTopics" rows="3"></textarea>
+      </div>
+      <div class="field">
+        <label>Paslı Bomba Konuları (her satıra 1 konu)</label>
+        <textarea id="editBombTopics" rows="3"></textarea>
+      </div>
+      <div class="field">
+        <label>İtiraf & Cesaret Çarkı Dilimleri (her satıra 1 madde)</label>
+        <textarea id="editWheelItems" rows="4"></textarea>
+      </div>
+      <div class="field">
+        <label>Trivia Soruları (JSON: [{q, options:[...], answer:0, note:""}])</label>
+        <textarea id="editTriviaJson" rows="5"></textarea>
+      </div>
+
+      <div class="row-gap mt-3">
+        <button class="btn btn-pine" style="flex:1;" onclick="saveEditor()">Odaya Kaydet</button>
+        <button class="btn btn-soft" onclick="closeModal('editorModal')">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Firebase Compat SDK (Single HTML, no bundler) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyB_q-fUskPz1DaeWqHoYOc9y1pRCySdCDc",
+      authDomain: "yilbasi-oyunu.firebaseapp.com",
+      databaseURL: "https://yilbasi-oyunu-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "yilbasi-oyunu",
+      storageBucket: "yilbasi-oyunu.firebasestorage.app",
+      messagingSenderId: "641349206605",
+      appId: "1:641349206605:web:4fa7241eb979de23229204",
+      measurementId: "G-VL9QZYPP8G"
+    };
+
+    const DEFAULT_ROOM_DATA = {
+      activeGame: "bingo",
+      turnIndex: 0,
+      turnDeadline: 0,
+      turnSeconds: 25,
+      players: {},
+      bingo: {
+        phase: "write", // write | play | reveal
+        secrets: {}, // sessionId -> { name, items: [s1, s2] }
+        board: [], // 18 items: { id, text, ownerName, ownerId, matchedName, matchedBy }
+        selectedIndex: null,
+        bingoCount: 0,
+        lastBingoText: ""
+      },
+      lawyer: {
+        duration: 20,
+        topics: [
+          "Ananaslı pizza yılbaşı sofrasının kralıdır",
+          "Sabah 5 alarmı kurmak tembellik değil stratejidir",
+          "Gruptaki sesli mesajlar 2x hızda dinlenmeli"
+        ],
+        topicIndex: 0,
+        lawyerA: "",
+        lawyerB: "",
+        endsAt: 0,
+        votes: {} // sessionId -> 'A' | 'B' | 'draw'
+      },
+      bomb: {
+        topics: [
+          "Kışın içilen sıcak şeyler",
+          "Grupta en çok duyulan bahane",
+          "Yılbaşında yenilen tatlılar"
+        ],
+        topic: "Kışın içilen sıcak şeyler",
+        holderId: "",
+        endsAt: 0,
+        running: false,
+        explodedName: ""
+      },
+      wheel: {
+        items: [
+          "İtiraf: 2026'daki en saçma harcaman?",
+          "Görev: Sağındakini 10 sn abartılı öv",
+          "Joker: Bir sonraki turda pas hakkı",
+          "Güvenli: Kurabiye molası, yırttın!",
+          "İtiraf: En son kime yalan söyledin?",
+          "Görev: Son 3 fotoğrafından birini göster"
+        ],
+        angle: 0,
+        spinning: false,
+        result: ""
+      },
+      trivia: {
+        questions: [
+          {
+            q: "Yılbaşı gecesi ekibin en erken uyuyakalma ihtimali olan üyesi kimdir?",
+            options: ["Klasik Gece Kuşu", "Sessiz Kahraman", "Çaycı", "Herkes"],
+            answer: 0,
+            note: "Soruları Düzenle menüsünden kendi grubunuza göre güncelleyebilirsiniz."
+          }
+        ],
+        index: 0,
+        scores: {},
+        selectedOption: null,
+        answeredBy: {}
+      },
+      capsule: {
+        notes: [], // { name, text, time }
+        revealed: null
+      }
+    };
+
+    const SESSION_KEY = "yilbasi_session_v1";
+    let session = loadSession();
+    let currentView = "home";
+    let soundEnabled = true;
+    let db = null;
+    let roomRef = null;
+    let roomState = structuredClone(DEFAULT_ROOM_DATA);
+    let localTriviaScore = 0;
+    let selectedBingoGuess = "";
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      const fresh = {
+        sessionId: "p_" + Math.random().toString(36).slice(2, 10),
+        roomCode: "YIL2026",
+        name: ""
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(fresh));
+      return fresh;
+    }
+
+    function saveSession() {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 Ses Açık" : "🔇 Ses Kapalı";
+    }
+
+    function playTone(type = "pop") {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+        if (type === "bingo") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.11);
+          osc.frequency.setValueAtTime(784, now + 0.22);
+          osc.frequency.setValueAtTime(1046, now + 0.34);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+          osc.start(now); osc.stop(now + 0.66);
+        } else if (type === "boom") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.exponentialRampToValueAtTime(48, now + 0.45);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+          osc.start(now); osc.stop(now + 0.5);
+        } else {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(620, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now); osc.stop(now + 0.13);
+        }
+      } catch {}
+    }
+
+    function initFirebase() {
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+        attachRoomListener();
+      } catch (err) {
+        setConnStatus(false, "Firebase Hatası");
+      }
+    }
+
+    function setConnStatus(live, text) {
+      const dot = document.getElementById("connDot");
+      const label = document.getElementById("connText");
+      dot.className = "dot " + (live ? "live" : "warn");
+      label.textContent = text;
+      document.getElementById("roomLabel").textContent = `• Oda: ${session.roomCode}`;
+    }
+
+    function attachRoomListener() {
+      if (!db) return;
+      if (roomRef) roomRef.off();
+      const code = (session.roomCode || "YIL2026").toUpperCase().replace(/[^A-Z0-9_-]/g, "") || "YIL2026";
+      session.roomCode = code;
+      saveSession();
+      roomRef = db.ref("rooms/" + code);
+
+      roomRef.on("value", (snap) => {
+        setConnStatus(true, "Canlı Oda");
+        const val = snap.val();
+        if (!val) {
+          roomRef.set(DEFAULT_ROOM_DATA);
+          return;
+        }
+        roomState = mergeDefaults(DEFAULT_ROOM_DATA, val);
+        ensureSelfRegistered();
+        render();
+      }, () => setConnStatus(false, "Bağlantı Sorunu"));
+    }
+
+    function mergeDefaults(def, actual) {
+      if (Array.isArray(def)) return Array.isArray(actual) ? actual : def;
+      if (def && typeof def === "object") {
+        const out = { ...def };
+        if (actual && typeof actual === "object") {
+          for (const k of Object.keys(actual)) {
+            out[k] = mergeDefaults(def[k], actual[k]);
+          }
+        }
+        return out;
+      }
+      return actual !== undefined ? actual : def;
+    }
+
+    function ensureSelfRegistered() {
+      if (!session.name || !roomRef) return;
+      const existing = roomState.players && roomState.players[session.sessionId];
+      if (!existing || existing.name !== session.name) {
+        roomRef.child("players/" + session.sessionId).set({
+          name: session.name,
+          joinedAt: Date.now()
+        });
+      }
+    }
+
+    function getPlayerList() {
+      const p = roomState.players || {};
+      return Object.entries(p)
+        .map(([id, v]) => ({ id, name: v.name || "Misafir", joinedAt: v.joinedAt || 0 }))
+        .sort((a, b) => a.joinedAt - b.joinedAt);
+    }
+
+    function getActivePlayer() {
+      const list = getPlayerList();
+      if (!list.length) return null;
+      return list[roomState.turnIndex % list.length];
+    }
+
+    function isMyTurn() {
+      const active = getActivePlayer();
+      return active && active.id === session.sessionId;
+    }
+
+    function setView(view) {
+      currentView = view;
+      if (roomRef && view !== "home") {
+        roomRef.child("activeGame").set(view);
+      }
+      render();
+    }
+
+    function openJoinModal() {
+      document.getElementById("inputRoomCode").value = session.roomCode || "YIL2026";
+      document.getElementById("inputPlayerName").value = session.name || "";
+      document.getElementById("joinModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function saveJoin() {
+      const code = (document.getElementById("inputRoomCode").value || "YIL2026").trim().toUpperCase();
+      const name = (document.getElementById("inputPlayerName").value || "").trim();
+      if (!name) {
+        showToast("Lütfen kendi adını yaz.");
+        return;
+      }
+      session.roomCode = code;
+      session.name = name;
+      saveSession();
+      closeModal("joinModal");
+      attachRoomListener();
+      ensureSelfRegistered();
+      showToast(`${name} olarak ${code} odasına katıldın!`);
+    }
+
+    function openEditor() {
+      document.getElementById("editLawyerSec").value = roomState.lawyer.duration || 20;
+      document.getElementById("editLawyerTopics").value = (roomState.lawyer.topics || []).join("\n");
+      document.getElementById("editBombTopics").value = (roomState.bomb.topics || []).join("\n");
+      document.getElementById("editWheelItems").value = (roomState.wheel.items || []).join("\n");
+      document.getElementById("editTriviaJson").value = JSON.stringify(roomState.trivia.questions || [], null, 2);
+      document.getElementById("editorModal").classList.add("open");
+    }
+
+    function saveEditor() {
+      if (!roomRef) return;
+      const lines = (id) => document.getElementById(id).value.split("\n").map(s => s.trim()).filter(Boolean);
+      let questions = roomState.trivia.questions;
+      try {
+        const parsed = JSON.parse(document.getElementById("editTriviaJson").value);
+        if (Array.isArray(parsed) && parsed.length) questions = parsed;
+      } catch {
+        showToast("Trivia JSON formatı hatalı, eskisi korundu.");
+      }
+      const duration = Math.max(5, Math.min(120, Number(document.getElementById("editLawyerSec").value) || 20));
+      roomRef.update({
+        "lawyer/duration": duration,
+        "lawyer/topics": lines("editLawyerTopics"),
+        "bomb/topics": lines("editBombTopics"),
+        "wheel/items": lines("editWheelItems"),
+        "trivia/questions": questions,
+        "trivia/index": 0
+      });
+      closeModal("editorModal");
+      showToast("İçerikler odaya kaydedildi.");
+    }
+
+    function advanceTurn() {
+      if (!roomRef) return;
+      const list = getPlayerList();
+      if (!list.length) return;
+      const nextIdx = (roomState.turnIndex + 1) % list.length;
+      const sec = roomState.turnSeconds || 25;
+      roomRef.update({
+        turnIndex: nextIdx,
+        turnDeadline: Date.now() + sec * 1000,
+        "bingo/selectedIndex": null
+      });
+      playTone("pop");
+    }
+
+    function skipTurn() {
+      advanceTurn();
+    }
+
+    // --- BINGO LOGIC (18 cards, 6x3, hidden secrets) ---
+    function submitBingoSecrets() {
+      if (!session.name) return openJoinModal();
+      const s1 = document.getElementById("secret1").value.trim();
+      const s2 = document.getElementById("secret2").value.trim();
+      if (!s1 || !s2) return showToast("İki gizli özellik de yazmalısın.");
+      roomRef.child("bingo/secrets/" + session.sessionId).set({
+        name: session.name,
+        items: [s1, s2]
+      });
+      showToast("Gizli kartların kilitlendi!");
+    }
+
+    function buildBingoBoard() {
+      const secretsObj = roomState.bingo.secrets || {};
+      const pool = [];
+      for (const [ownerId, entry] of Object.entries(secretsObj)) {
+        (entry.items || []).forEach((text, i) => {
+          if (text) pool.push({ id: `${ownerId}_${i}`, text, ownerName: entry.name, ownerId, matchedName: "", matchedBy: "" });
+        });
+      }
+      const jokers = [
+        "Yılbaşı gecesi en son uyuyan",
+        "Galerisinde en çok kedi/köpek fotoğrafı olan",
+        "Şarjı %5'in altında gezmeyi seven",
+        "Yeni yıl kararını şubat ayında unutan",
+        "Gruptaki en hızlı sesli mesaj atan"
+      ];
+      let j = 0;
+      while (pool.length < 18) {
+        pool.push({
+          id: "joker_" + j,
+          text: jokers[j % jokers.length],
+          ownerName: "Yılbaşı Jokeri",
+          ownerId: "joker",
+          matchedName: "",
+          matchedBy: ""
+        });
+        j++;
+      }
+      const shuffled = pool.sort(() => Math.random() - 0.5).slice(0, 18);
+      const sec = roomState.turnSeconds || 25;
+      roomRef.child("bingo").update({
+        phase: "play",
+        board: shuffled,
+        selectedIndex: null,
+        bingoCount: 0,
+        lastBingoText: ""
+      });
+      roomRef.update({
+        turnIndex: 0,
+        turnDeadline: Date.now() + sec * 1000
+      });
+    }
+
+    function checkBingoLines(board) {
+      // 6 rows x 3 cols
+      let lines = 0;
+      for (let r = 0; r < 6; r++) {
+        const slice = board.slice(r * 3, r * 3 + 3);
+        if (slice.length === 3 && slice.every(c => c && c.matchedName)) lines++;
+      }
+      for (let c = 0; c < 3; c++) {
+        if (board[c]?.matchedName && board[c + 3]?.matchedName && board[c + 6]?.matchedName &&
+            board[c + 9]?.matchedName && board[c + 12]?.matchedName && board[c + 15]?.matchedName) {
+          lines++;
+        }
+      }
+      return lines;
+    }
+
+    function confirmBingoMatch(idx) {
+      if (!isMyTurn()) return showToast("Sıra sende değil.");
+      const guess = (document.getElementById("bingoGuessSelect")?.value || selectedBingoGuess || "").trim();
+      if (!guess) return showToast("Önce bir kişi adı seç.");
+      const board = structuredClone(roomState.bingo.board || []);
+      if (!board[idx]) return;
+      board[idx].matchedName = guess;
+      board[idx].matchedBy = session.name;
+
+      const lines = checkBingoLines(board);
+      const prevLines = roomState.bingo.bingoCount || 0;
+      const updates = { "bingo/board": board, "bingo/selectedIndex": null };
+      if (lines > prevLines) {
+        updates["bingo/bingoCount"] = lines;
+        updates["bingo/lastBingoText"] = `${session.name} ${lines}. sırayı tamamladı! BİNGO!`;
+        playTone("bingo");
+        launchConfetti();
+      }
+      roomRef.update(updates);
+      advanceTurn();
+    }
+
+    // --- LAWYER ---
+    function startLawyerRound() {
+      const a = document.getElementById("lawyerA").value;
+      const b = document.getElementById("lawyerB").value;
+      if (!a || !b || a === b) return showToast("İki farklı avukat seç.");
+      const dur = (roomState.lawyer.duration || 20) * 1000;
+      roomRef.child("lawyer").update({
+        lawyerA: a,
+        lawyerB: b,
+        endsAt: Date.now() + dur,
+        votes: {}
+      });
+    }
+
+    function castLawyerVote(choice) {
+      if (!session.name) return openJoinModal();
+      const { lawyerA, lawyerB } = roomState.lawyer;
+      if (session.name === lawyerA || session.name === lawyerB) {
+        return showToast("Avukatlar kendi davasına oy veremez!");
+      }
+      roomRef.child("lawyer/votes/" + session.sessionId).set({ name: session.name, choice });
+      showToast("Hakim oyun kaydedildi.");
+    }
+
+    function nextLawyerTopic() {
+      const topics = roomState.lawyer.topics || [];
+      const nextIdx = topics.length ? ((roomState.lawyer.topicIndex || 0) + 1) % topics.length : 0;
+      roomRef.child("lawyer").update({ topicIndex: nextIdx, endsAt: 0, votes: {} });
+    }
+
+    // --- BOMB ---
+    function startBomb() {
+      const topics = roomState.bomb.topics || ["Kışın içilen sıcak şeyler"];
+      const topic = topics[Math.floor(Math.random() * topics.length)];
+      const players = getPlayerList();
+      const holder = players[roomState.turnIndex % Math.max(1, players.length)];
+      const fuseMs = (12 + Math.floor(Math.random() * 14)) * 1000;
+      roomRef.child("bomb").update({
+        topic,
+        holderId: holder ? holder.id : session.sessionId,
+        endsAt: Date.now() + fuseMs,
+        running: true,
+        explodedName: ""
+      });
+    }
+
+    function passBomb() {
+      const players = getPlayerList();
+      if (!players.length) return;
+      const curIdx = players.findIndex(p => p.id === roomState.bomb.holderId);
+      const next = players[(curIdx + 1) % players.length];
+      const nextTurn = (roomState.turnIndex + 1) % players.length;
+      roomRef.update({ turnIndex: nextTurn });
+      roomRef.child("bomb/holderId").set(next.id);
+      playTone("pop");
+    }
+
+    // --- WHEEL ---
+    function spinWheel() {
+      const items = roomState.wheel.items || [];
+      if (!items.length || roomState.wheel.spinning) return;
+      const extra = 720 + Math.floor(Math.random() * 720);
+      const nextAngle = (roomState.wheel.angle || 0) + extra;
+      const seg = 360 / items.length;
+      const normalized = (360 - ((nextAngle + 90) % 360)) % 360;
+      const chosen = items[Math.floor(normalized / seg) % items.length];
+
+      roomRef.child("wheel").update({ spinning: true, angle: nextAngle });
+      setTimeout(() => {
+        roomRef.child("wheel").update({ spinning: false, result: chosen });
+        playTone("bingo");
+        launchConfetti();
+        advanceTurn();
+      }, 2400);
+    }
+
+    // --- TRIVIA ---
+    function answerTrivia(optIdx) {
+      if (!session.name) return openJoinModal();
+      const q = (roomState.trivia.questions || [])[roomState.trivia.index || 0];
+      if (!q) return;
+      const isCorrect = optIdx === q.answer;
+      if (isCorrect) {
+        localTriviaScore += 100;
+        playTone("bingo");
+        launchConfetti();
+      } else {
+        playTone("boom");
+      }
+      roomRef.child("trivia/scores/" + session.sessionId).set({
+        name: session.name,
+        score: localTriviaScore
+      });
+      roomRef.child("trivia/answeredBy/" + session.sessionId).set(optIdx);
+      showToast(isCorrect ? "Doğru! +100 puan" : "Yanlış tahmin!");
+    }
+
+    function nextTriviaQuestion() {
+      const qs = roomState.trivia.questions || [];
+      if (!qs.length) return;
+      const nextIdx = (roomState.trivia.index + 1) % qs.length;
+      roomRef.child("trivia").update({ index: nextIdx, answeredBy: {} });
+    }
+
+    function copyTriviaTitle() {
+      const title = localTriviaScore >= 300 ? "Yılın Dedikodu Dedektifi" : localTriviaScore >= 100 ? "Ekibin Sağ Kolu" : "Çaycı Stajyeri";
+      const txt = `🎄 2026 Yılbaşı Trivia: ${session.name || "Ben"} — ${localTriviaScore} puan (${title})`;
+      navigator.clipboard?.writeText(txt);
+      showToast("Sonucun kopyalandı!");
+    }
+
+    // --- CAPSULE ---
+    function addCapsuleNote() {
+      if (!session.name) return openJoinModal();
+      const input = document.getElementById("capsuleInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const notes = [...(roomState.capsule.notes || []), { name: session.name, text }];
+      roomRef.child("capsule/notes").set(notes);
+      input.value = "";
+      showToast("Kapsüle bırakıldı!");
+    }
+
+    function revealCapsuleNote() {
+      const notes = roomState.capsule.notes || [];
+      if (!notes.length) return showToast("Kapsül henüz boş.");
+      const pick = notes[Math.floor(Math.random() * notes.length)];
+      roomRef.child("capsule/revealed").set(pick);
+      playTone("bingo");
+    }
+
+    // --- RENDER ---
+    function render() {
+      const container = document.getElementById("viewContainer");
+      const players = getPlayerList();
+      const active = getActivePlayer();
+
+      const banner = document.getElementById("turnBanner");
+      if (currentView !== "home" && active) {
+        banner.style.display = "flex";
+        document.getElementById("bannerTurnText").textContent =
+          `${active.name} ${active.id === session.sessionId ? "(Sen!)" : ""}`;
+      } else {
+        banner.style.display = "none";
+      }
+
+      if (!session.name) {
+        container.innerHTML = `
+          <section class="hero">
+            <h1 class="serif">Hoş Geldin, Tatlı Yılbaşı Gecesi ✨</h1>
+            <p>Her telefon kendi oturumunda oynar. Başlamak için oda kodunu ve sadece kendi adını gir.</p>
+            <button class="btn btn-gold mt-3" onclick="openJoinModal()">Adımı Gir & Odaya Katıl</button>
+          </section>`;
+        return;
+      }
+
+      if (currentView === "home") {
+        container.innerHTML = `
+          <section class="hero">
+            <h1 class="serif">Merhaba ${escapeHtml(session.name)} 🎁</h1>
+            <p>Oda <strong>${escapeHtml(session.roomCode)}</strong> aktif. Aşağıdan bir oyun seç; her telefon kendi ekranından devam eder.</p>
+            <div class="pill-row" style="justify-content:center;">
+              ${players.map(p => `<span class="pill ${active && active.id === p.id ? "active-turn" : ""}">${escapeHtml(p.name)}</span>`).join("")}
+            </div>
+          </section>
+
+          <section class="grid-2 mt-3">
+            <button class="game-tile" onclick="setView('bingo')">
+              <span class="game-badge">1. Oyun • 18 Kare</span>
+              <h3 class="serif">Kişi Özellikleri Bingosu</h3>
+              <p class="muted">2 gizli özellik yaz, 6×3 tahtada sırayla eşleştir, Bingo yap.</p>
+            </button>
+            <button class="game-tile" onclick="setView('lawyer')">
+              <span class="game-badge pine">2. Oyun • Hakim Oyu</span>
+              <h3 class="serif">Şeytanın Avukatı</h3>
+              <p class="muted">İki kişi seçtiğiniz başlığı savunsun, diğerleri hakim gibi oy versin.</p>
+            </button>
+            <button class="game-tile" onclick="setView('bomb')">
+              <span class="game-badge gold">3. Oyun • Refleks</span>
+              <h3 class="serif">Paslı Bomba</h3>
+              <p class="muted">Süre bitmeden pasla; elinde patlayan geceye damga vursun.</p>
+            </button>
+            <button class="game-tile" onclick="setView('wheel')">
+              <span class="game-badge">4. Oyun • Şans</span>
+              <h3 class="serif">İtiraf & Cesaret Çarkı</h3>
+              <p class="muted">Dönen çarktan görev, itiraf veya joker düşsün.</p>
+            </button>
+            <button class="game-tile" onclick="setView('trivia')">
+              <span class="game-badge pine">5. Oyun • Skorlu</span>
+              <h3 class="serif">Ekip Trivia</h3>
+              <p class="muted">Kendi sorularınızla yarış, unvanını kap ve kopyala.</p>
+            </button>
+            <button class="game-tile" onclick="setView('capsule')">
+              <span class="game-badge gold">Kapanış</span>
+              <h3 class="serif">2026 Kapsülü</h3>
+              <p class="muted">Tek cümlelik not bırak, gece sonunda rastgele aç.</p>
+            </button>
+          </section>`;
+        return;
+      }
+
+      if (currentView === "bingo") renderBingo(container, players);
+      else if (currentView === "lawyer") renderLawyer(container, players);
+      else if (currentView === "bomb") renderBomb(container, players);
+      else if (currentView === "wheel") renderWheel(container);
+      else if (currentView === "trivia") renderTrivia(container);
+      else if (currentView === "capsule") renderCapsule(container);
+    }
+
+    function renderBingo(container, players) {
+      const b = roomState.bingo || {};
+      const mySecret = (b.secrets || {})[session.sessionId];
+      const secretCount = Object.keys(b.secrets || {}).length;
+
+      let html = `
+        <div class="card">
+          <div class="row-gap" style="justify-content:space-between;">
+            <h2 class="serif">Kişi Özellikleri Bingosu (6×3)</h2>
+            <button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button>
+          </div>
+          <p class="muted mt-2">Kilitlenen oyuncu: <strong>${secretCount}</strong> • Bingo sayısı: <strong>${b.bingoCount || 0}</strong></p>
+          ${b.lastBingoText ? `<div class="pill active-turn mt-2">🎉 ${escapeHtml(b.lastBingoText)}</div>` : ""}
+
+          <div class="row-gap mt-3">
+            <button class="btn btn-soft btn-sm" onclick="roomRef.child('bingo/phase').set('write')">1. Gizli Yazım</button>
+            <button class="btn btn-pine btn-sm" onclick="buildBingoBoard()">2. 18 Kartı Karıştır & Başlat</button>
+            <button class="btn btn-gold btn-sm" onclick="roomRef.child('bingo/phase').set('reveal')">Gerçek Sahipleri Aç</button>
+          </div>
+        </div>`;
+
+      if (b.phase === "write") {
+        html += `
+          <div class="card">
+            <h3 class="serif">Gizli Özelliklerin (Kimse Görmez)</h3>
+            <div class="field mt-3">
+              <label>1. Özellik</label>
+              <input id="secret1" type="text" value="${escapeHtml(mySecret?.items?.[0] || "")}" placeholder="Örn: 5 alarm kurup hepsini erteler" />
+            </div>
+            <div class="field">
+              <label>2. Özellik</label>
+              <input id="secret2" type="text" value="${escapeHtml(mySecret?.items?.[1] || "")}" placeholder="Örn: Kahvesini soğuyana kadar unutur" />
+            </div>
+            <button class="btn btn-primary" onclick="submitBingoSecrets()">Kartlarımı Kilitle</button>
+          </div>`;
+      } else {
+        const board = b.board || [];
+        const sel = b.selectedIndex;
+        html += `
+          <div class="card">
+            <div class="row-gap">
+              <select id="bingoGuessSelect" style="flex:1;" onchange="selectedBingoGuess = this.value">
+                <option value="">Eşleştireceğin kişiyi seç...</option>
+                ${players.map(p => `<option value="${escapeHtml(p.name)}" ${selectedBingoGuess === p.name ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
+              </select>
+              <button class="btn btn-primary btn-sm" ${sel == null || !isMyTurn() ? "disabled" : ""} onclick="confirmBingoMatch(${sel})">Onayla & Sıra Devret</button>
+            </div>
+            <div class="bingo-grid">
+              ${board.map((cell, i) => `
+                <button class="bingo-cell ${cell.matchedName ? "matched" : ""} ${sel === i ? "selected" : ""}"
+                  onclick="roomRef.child('bingo/selectedIndex').set(${i})">
+                  <div class="bingo-text">${escapeHtml(cell.text)}</div>
+                  ${cell.matchedName ? `<div class="bingo-owner">✓ ${escapeHtml(cell.matchedName)}</div>` : `<div class="muted" style="font-size:10.5px;">Kare #${i + 1}</div>`}
+                  ${b.phase === "reveal" ? `<div class="bingo-real">Sahibi: ${escapeHtml(cell.ownerName)}</div>` : ""}
+                </button>`).join("")}
+            </div>
+          </div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderLawyer(container, players) {
+      const l = roomState.lawyer || {};
+      const topic = (l.topics || [])[l.topicIndex || 0] || "Başlık eklenmemiş";
+      const votes = Object.values(l.votes || {});
+      const countA = votes.filter(v => v.choice === "A").length;
+      const countB = votes.filter(v => v.choice === "B").length;
+      const countD = votes.filter(v => v.choice === "draw").length;
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="row-gap" style="justify-content:space-between;">
+            <h2 class="serif">Şeytanın Avukatı</h2>
+            <button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button>
+          </div>
+          <p class="mt-3" style="font-size:17px;font-weight:700;">“${escapeHtml(topic)}”</p>
+          <div class="grid-2 mt-3">
+            <select id="lawyerA">
+              <option value="">1. Avukat seç...</option>
+              ${players.map(p => `<option value="${escapeHtml(p.name)}" ${l.lawyerA === p.name ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
+            </select>
+            <select id="lawyerB">
+              <option value="">2. Avukat seç...</option>
+              ${players.map(p => `<option value="${escapeHtml(p.name)}" ${l.lawyerB === p.name ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="row-gap mt-3">
+            <button class="btn btn-primary" onclick="startLawyerRound()">Savunmayı Başlat (${l.duration || 20}s)</button>
+            <button class="btn btn-soft" onclick="nextLawyerTopic()">Sonraki Başlık</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="serif">Hakim Oylaması (Oynamayanlar)</h3>
+          <div class="row-gap mt-3">
+            <button class="btn btn-pine" style="flex:1;" onclick="castLawyerVote('A')">${escapeHtml(l.lawyerA || "Avukat 1")} (${countA})</button>
+            <button class="btn btn-primary" style="flex:1;" onclick="castLawyerVote('B')">${escapeHtml(l.lawyerB || "Avukat 2")} (${countB})</button>
+            <button class="btn btn-gold" onclick="castLawyerVote('draw')">Berabere (${countD})</button>
+          </div>
+        </div>`;
+    }
+
+    function renderBomb(container, players) {
+      const bomb = roomState.bomb || {};
+      const holder = players.find(p => p.id === bomb.holderId);
+      const isHolder = bomb.holderId === session.sessionId;
+      container.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <div class="row-gap" style="justify-content:space-between;">
+            <h2 class="serif">Paslı Bomba</h2>
+            <button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button>
+          </div>
+          <div class="pill mt-3">Konu: ${escapeHtml(bomb.topic || "Hazır")}</div>
+          <h3 class="serif mt-3" style="font-size:24px;">💣 ${escapeHtml(holder ? holder.name : "Kimse")}</h3>
+          ${bomb.explodedName ? `<div class="pill mt-2" style="background:var(--candy-soft);color:var(--bordeaux-dark);">💥 Patladı: ${escapeHtml(bomb.explodedName)}</div>` : ""}
+          <div class="row-gap mt-3" style="justify-content:center;">
+            <button class="btn btn-primary" onclick="startBomb()">Yeni Bomba Kur</button>
+            <button class="btn btn-gold" ${!bomb.running || !isHolder ? "disabled" : ""} onclick="passBomb()">PAS! (Sırayı Devret)</button>
+          </div>
+        </div>`;
+    }
+
+    function renderWheel(container) {
+      const w = roomState.wheel || {};
+      container.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <div class="row-gap" style="justify-content:space-between;">
+            <h2 class="serif">İtiraf & Cesaret Çarkı</h2>
+            <button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button>
+          </div>
+          <div class="wheel-wrap">
+            <div class="wheel-pointer"></div>
+            <canvas id="wheelCanvas" width="320" height="320" style="transform:rotate(${w.angle || 0}deg);transition:transform 2.35s cubic-bezier(0.18,0.89,0.32,1);"></canvas>
+            <button class="btn btn-primary" ${w.spinning ? "disabled" : ""} onclick="spinWheel()">Çarkı Çevir</button>
+          </div>
+          ${w.result ? `<div class="pill active-turn" style="font-size:14px;">${escapeHtml(w.result)}</div>` : ""}
+        </div>`;
+      drawWheel();
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById("wheelCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const items = roomState.wheel.items || ["İtiraf", "Görev"];
+      const colors = ["#7a1f36", "#1f5c47", "#c98a2e", "#d95d7b", "#571224", "#2d7d62"];
+      const n = items.length;
+      const arc = (Math.PI * 2) / n;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < n; i++) {
+        const start = i * arc;
+        ctx.beginPath();
+        ctx.moveTo(160, 160);
+        ctx.arc(160, 160, 154, start, start + arc);
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+        ctx.save();
+        ctx.translate(160, 160);
+        ctx.rotate(start + arc / 2);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(String(items[i]).slice(0, 18), 44, 4);
+        ctx.restore();
+      }
+    }
+
+    function renderTrivia(container) {
+      const t = roomState.trivia || {};
+      const qs = t.questions || [];
+      const q = qs[t.index || 0];
+      const myChoice = (t.answeredBy || {})[session.sessionId];
+      const scores = Object.values(t.scores || {}).sort((a, b) => b.score - a.score);
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="row-gap" style="justify-content:space-between;">
+            <h2 class="serif">Ekip Trivia</h2>
+            <button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button>
+          </div>
+          <p class="muted mt-2">Senin puanın: <strong>${localTriviaScore}</strong> • Soru ${(t.index || 0) + 1}/${qs.length || 1}</p>
+          ${q ? `
+            <h3 class="serif mt-3">${escapeHtml(q.q)}</h3>
+            <div class="row-gap mt-3" style="flex-direction:column;">
+              ${(q.options || []).map((opt, idx) => {
+                let cls = "option-btn";
+                if (myChoice !== undefined) {
+                  if (idx === q.answer) cls += " correct";
+                  else if (idx === myChoice) cls += " wrong";
+                }
+                return `<button class="${cls}" ${myChoice !== undefined ? "disabled" : ""} onclick="answerTrivia(${idx})">${escapeHtml(opt)}</button>`;
+              }).join("")}
+            </div>
+            ${q.note ? `<p class="muted mt-2">${escapeHtml(q.note)}</p>` : ""}
+          ` : ""}
+          <div class="row-gap mt-3">
+            <button class="btn btn-pine" onclick="nextTriviaQuestion()">Sonraki Soru</button>
+            <button class="btn btn-gold" onclick="copyTriviaTitle()">Sonucumu Kopyala</button>
+          </div>
+          <div class="mt-3">
+            <strong style="font-size:13px;">Skor Tablosu</strong>
+            ${scores.map(s => `<div class="list-item"><span>${escapeHtml(s.name)}</span><strong>${s.score}</strong></div>`).join("")}
+          </div>
+        </div>`;
+    }
+
+    function renderCapsule(container) {
+      const cap = roomState.capsule || {};
+      const notes = cap.notes || [];
+      container.innerHTML = `
+        <div class="card">
+          <div class="row-gap" style="justify-content:space-between;">
+            <h2 class="serif">2026 Kapsülü</h2>
+            <button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button>
+          </div>
+          <div class="row-gap mt-3">
+            <input id="capsuleInput" type="text" style="flex:1;" placeholder="Tek cümlelik dilek, tahmin veya itiraf..." />
+            <button class="btn btn-primary" onclick="addCapsuleNote()">Bırak</button>
+          </div>
+          <button class="btn btn-gold mt-3" onclick="revealCapsuleNote()">Kapsülden Rastgele Aç (${notes.length})</button>
+          ${cap.revealed ? `
+            <div class="card" style="background:var(--gold-soft);">
+              <strong>${escapeHtml(cap.revealed.name)}:</strong> “${escapeHtml(cap.revealed.text)}”
+            </div>` : ""}
+        </div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    // --- TIMERS & BOMB EXPLOSION ---
+    setInterval(() => {
+      const now = Date.now();
+      const deadline = roomState.turnDeadline || 0;
+      const rem = Math.max(0, Math.ceil((deadline - now) / 1000));
+      const chip = document.getElementById("bannerTimer");
+      if (chip) {
+        chip.textContent = deadline ? `${rem}s` : "--s";
+        chip.className = "timer-chip" + (rem > 0 && rem <= 5 ? " danger" : "");
+      }
+      if (deadline && now >= deadline && isMyTurn() && currentView === "bingo" && roomState.bingo?.phase === "play") {
+        advanceTurn();
+      }
+      const bomb = roomState.bomb;
+      if (bomb && bomb.running && bomb.endsAt && now >= bomb.endsAt && bomb.holderId === session.sessionId) {
+        const me = (roomState.players || {})[session.sessionId]?.name || session.name;
+        roomRef?.child("bomb").update({ running: false, explodedName: me });
+        playTone("boom");
+        launchConfetti();
+      }
+    }, 500);
+
+    // --- SNOW & CONFETTI ---
+    const snowC = document.getElementById("snowCanvas");
+    const snowCtx = snowC.getContext("2d");
+    const flakes = Array.from({ length: 42 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: 1.5 + Math.random() * 2.8,
+      s: 0.5 + Math.random() * 1.1
+    }));
+    (function snowLoop() {
+      snowC.width = window.innerWidth;
+      snowC.height = window.innerHeight;
+      snowCtx.clearRect(0, 0, snowC.width, snowC.height);
+      snowCtx.fillStyle = "rgba(255,255,255,0.85)";
+      for (const f of flakes) {
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fill();
+        f.y += f.s;
+        if (f.y > snowC.height) { f.y = -5; f.x = Math.random() * snowC.width; }
+      }
+      requestAnimationFrame(snowLoop);
+    })();
+
+    function launchConfetti() {
+      const c = document.getElementById("confettiCanvas");
+      const ctx = c.getContext("2d");
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      const palette = ["#7a1f36", "#1f5c47", "#c98a2e", "#d95d7b", "#fff"];
+      const parts = Array.from({ length: 90 }, () => ({
+        x: Math.random() * c.width,
+        y: -20 - Math.random() * 120,
+        vx: (Math.random() - 0.5) * 5,
+        vy: 3 + Math.random() * 5,
+        size: 6 + Math.random() * 6,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        rot: Math.random() * 6
+      }));
+      let frame = 0;
+      function tick() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        for (const p of parts) {
+          p.x += p.vx; p.y += p.vy; p.rot += 0.14;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+        frame++;
+        if (frame < 95) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, c.width, c.height);
+      }
+      tick();
+    }
+
+    initFirebase();
+    render();
+  </script>
+</body>
+</html>
