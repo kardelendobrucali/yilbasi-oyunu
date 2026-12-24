@@ -368,14 +368,14 @@
     };
 
     const CAT_REWARDS = [
-      { name: "Şapkalı Pamuk", coat: "#fff8f0", ear: "#f2c6c2", accent: "#c82838", title: "Kırmızı Bere Uzmanı", power: "Gece boyunca ekstra tatlılık" },
-      { name: "Sarıklı Tarçın", coat: "#e59a52", ear: "#b66828", accent: "#19643b", title: "Çam Dalı Gürzü", power: "Sıradaki pas hakkını kutsar" },
-      { name: "Altın Bıyık Tekir", coat: "#d9b98c", ear: "#b58e5e", accent: "#d49b27", title: "Simli Kedi Lordu", power: "Şans çarkına +100 karizma" },
-      { name: "Işık Kemiren Kömür", coat: "#3b353c", ear: "#6d5863", accent: "#eab308", title: "LED Sabotajcısı", power: "Bomba süresini gözle korkutur" },
-      { name: "Kurabiye Mochi", coat: "#f3e3d0", ear: "#d7a99b", accent: "#9e1b24", title: "Tarçınlı Kurabiye", power: "Kötü oyları eritir" },
-      { name: "Baston Şeker Smokin", coat: "#ffffff", ear: "#e11d48", accent: "#16a34a", title: "Smokinli Patili", power: "Trivia'da gizli özgüven" },
-      { name: "Kar Tanesi Luna", coat: "#eef4fb", ear: "#f5b7c6", accent: "#d49b27", title: "Kış Perisi", power: "Bingo'da tek bakışta ipucu" },
-      { name: "Karton Kutu Baronu", coat: "#c9966b", ear: "#9b6b43", accent: "#6f1017", title: "Kutu Mimarı", power: "Her hediyeyi sahiplenir" }
+      { name: "Şapkalı Pamuk", coat: "#fff8f0", ear: "#f2c6c2", accent: "#c82838", title: "Kırmızı Bere Uzmanı", power: "Gece boyunca ekstra bira içme hakkı verir" },
+      { name: "Sarıklı Tarçın", coat: "#e59a52", ear: "#b66828", accent: "#19643b", title: "Çam Dalı Gürzü", power: "Oyuncuyu kutsar" },
+      { name: "Altın Bıyık Tekir", coat: "#d9b98c", ear: "#b58e5e", accent: "#d49b27", title: "Simli Kedi Lordu", power: "Kişiye gece boyunca Ali Biçim taklidi yapma hakkı verir" },
+      { name: "Işık Kemiren Kömür", coat: "#3b353c", ear: "#6d5863", accent: "#eab308", title: "LED Sabotajcısı", power: "Recepsiz Türkiye vadeder" },
+      { name: "Kurabiye Mochi", coat: "#f3e3d0", ear: "#d7a99b", accent: "#9e1b24", title: "Tarçınlı Kurabiye", power: "Dune hakkında konuşmayı 15 dakika yasaklar" },
+      { name: "Baston Şeker Smokin", coat: "#ffffff", ear: "#e11d48", accent: "#16a34a", title: "Smokinli Patili", power: "Masadaki herhangi biriyle bir seferlik dalga geçme hakkı verir" },
+      { name: "Kar Tanesi Luna", coat: "#eef4fb", ear: "#f5b7c6", accent: "#d49b27", title: "Kış Perisi", power: "Tuttulan bir dileğin kabul edilmesini sağlar" },
+      { name: "Karton Kutu Baronu", coat: "#c9966b", ear: "#9b6b43", accent: "#6f1017", title: "Kutu Mimarı", power: "Kişinin esprisi komik olmasa bile tek seferlik herkese gülme zorunluluğu koyar" }
     ];
 
     const DEFAULT_ROOM_DATA = {
@@ -716,34 +716,55 @@ function checkBingoLines3x3(board) {
 }
 
 function confirmBingoMatch(idx) {
-  if (!isMyTurn()) return showToast("Sıra sende değil.");
-  const guess = (document.getElementById("bingoGuessSelect")?.value || selectedBingoGuess || "").trim();
+  if (!session.name) return openJoinModal();
+
+  const players = getPlayerList();
+  if (players.length > 1 && !isMyTurn()) {
+    return showToast("Sıra sende değil.");
+  }
+
+  const selEl = document.getElementById("bingoGuessSelect");
+  const guess = (selEl ? selEl.value : selectedBingoGuess || "").trim();
   if (!guess) return showToast("Önce bir kişi seç.");
 
-  const myBoard = structuredClone(getMyBingoBoard());
-  const target = myBoard[idx];
-  if (!target) return;
+  const rawBoard = getMyBingoBoard();
+  const myBoard = Array.isArray(rawBoard)
+    ? JSON.parse(JSON.stringify(rawBoard))
+    : Object.values(rawBoard || {});
 
-  target.matchedName = guess;
-  target.matchedBy = session.name;
+  const index = Number(idx);
+  if (Number.isNaN(index) || !myBoard[index]) {
+    return showToast("Önce bir kare seç.");
+  }
+
+  myBoard[index].matchedName = guess;
+  myBoard[index].matchedBy = session.name;
 
   const lines = checkBingoLines3x3(myBoard);
   const prevLines = Number(roomState.bingo?.playerBingoLines?.[session.sessionId] || 0);
+  const nextLines = Math.max(prevLines, lines);
+
   const updates = {
     ["bingo/boardsByPlayer/" + session.sessionId]: myBoard,
-    ["bingo/playerBingoLines/" + session.sessionId]: Math.max(prevLines, lines),
+    ["bingo/playerBingoLines/" + session.sessionId]: nextLines,
     "bingo/selectedIndex": null
   };
 
   if (lines > prevLines) {
-    updates["bingo/bingoCount"] = (roomState.bingo?.bingoCount || 0) + 1;
+    updates["bingo/bingoCount"] = Number(roomState.bingo?.bingoCount || 0) + 1;
     updates["bingo/lastBingoText"] = `${session.name} 3×3'te ${lines}. sırayı tamamladı! BİNGO!`;
     playTone("bingo");
     launchConfetti();
   }
 
-  roomRef.update(updates);
-  advanceTurn();
+  selectedBingoGuess = "";
+  if (selEl) selEl.value = "";
+
+  roomRef.update(updates)
+    .then(() => {
+      if (players.length > 1) advanceTurn();
+    })
+    .catch(() => showToast("Kayıt sırasında bağlantı hatası oldu."));
 }
     function startLawyerRound() {
       const a = document.getElementById("lawyerA").value, b = document.getElementById("lawyerB").value;
