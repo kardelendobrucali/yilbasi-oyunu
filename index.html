@@ -1283,6 +1283,17 @@ function renderLawyer(container, players) {
   // Süre bitince oylama açılır; sonuçlar sadece "Kazananı Aç" butonuyla görünür
   const showResults = Boolean(l.revealed);
   const canVote = Boolean(hasTimerStarted && timeExpired && !isLawyer && !showResults);
+  const lockReason = showResults
+    ? "Sonuçlar açık"
+    : !l.endsAt
+      ? "Kilitli: süre başlamadı"
+      : Date.now() < Number(l.endsAt)
+        ? `Kilitli: ${remainingSec}s kaldı`
+        : isLawyer
+          ? "Kilitli: avukatsın"
+          : "Oylama açık";
+
+  let countA = 0, countB = 0, countDraw = 0;
 
   let countA = 0, countB = 0, countDraw = 0;
   for (const v of validVotes) {
@@ -1339,7 +1350,7 @@ function renderLawyer(container, players) {
     <div class="card">
       <div class="row-gap" style="justify-content:space-between;">
         <h3 class="serif">Hakim Oylaması</h3>
-        <span class="muted">${showResults ? "Sonuçlar açık" : (canVote ? "Oylama açık" : "Oylama kilitli")}</span>
+        <span class="muted">${escapeHtml(lockReason)}</span>
       </div>
       <div class="row-gap mt-3">
         <button class="btn btn-pine" style="flex:1;" ${!canVote ? "disabled" : ""} onclick="castLawyerVote('A')">
