@@ -303,6 +303,7 @@
       <div class="top-actions">
         <button class="btn btn-soft btn-sm" onclick="toggleSound()" id="soundBtn">🔊 Ses Açık</button>
         <button class="btn btn-soft btn-sm" onclick="openEditor()">⚙️ Düzenle</button>
+        <button class="btn btn-soft btn-sm" onclick="openPlayersModal()">👥 Oyuncular</button>
         <button class="btn btn-soft btn-sm" onclick="openJoinModal()">🚪 Oda</button>
       </div>
     </header>
@@ -350,6 +351,24 @@
       </div>
     </div>
   </div>
+  <!-- Players Modal -->
+<div class="modal-backdrop" id="playersModal">
+  <div class="modal-card">
+    <h2 class="serif">Odadaki Oyuncular</h2>
+    <p class="muted mt-2">Manuel oyuncu ekleyebilir veya listeden çıkarabilirsin.</p>
+
+    <div class="row-gap mt-3">
+      <input type="text" id="newPlayerNameInput" placeholder="Yeni oyuncu adı..." maxlength="24" style="flex:1;" />
+      <button class="btn btn-pine btn-sm" onclick="addManualPlayer()">Ekle</button>
+    </div>
+
+    <div id="playersManageList" class="mt-3"></div>
+
+    <div class="row-gap mt-3">
+      <button class="btn btn-soft" style="flex:1;" onclick="closeModal('playersModal')">Kapat</button>
+    </div>
+  </div>
+</div>
 
   <div class="toast" id="toast"></div>
 
@@ -536,6 +555,80 @@
       });
       closeModal("editorModal"); showToast("İçerikler odaya kaydedildi.");
     }
+    function openPlayersModal() {
+  document.getElementById("newPlayerNameInput").value = "";
+  renderPlayersManageList();
+  document.getElementById("playersModal").classList.add("open");
+}
+
+function renderPlayersManageList() {
+  const wrap = document.getElementById("playersManageList");
+  if (!wrap) return;
+  const players = getPlayerList();
+
+  if (!players.length) {
+    wrap.innerHTML = `<div class="muted">Odada henüz oyuncu yok.</div>`;
+    return;
+  }
+
+  wrap.innerHTML = players.map(p => `
+    <div class="list-item">
+      <div>
+        <strong>${escapeHtml(p.name)}</strong>
+        ${p.id === session.sessionId ? `<span class="pill active-turn" style="margin-left:6px;">Sen</span>` : ""}
+        ${p.manual ? `<span class="pill" style="margin-left:6px;">Manuel</span>` : ""}
+      </div>
+      <button class="btn btn-soft btn-sm" onclick="removePlayer('${escapeHtml(p.id)}')">Sil</button>
+    </div>
+  `).join("");
+}
+
+function addManualPlayer() {
+  if (!roomRef) return;
+  const inp = document.getElementById("newPlayerNameInput");
+  const name = (inp?.value || "").trim();
+  if (!name) return showToast("Lütfen bir oyuncu adı yaz.");
+
+  const id = "m_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5);
+  roomRef.child("players/" + id).set({
+    name,
+    joinedAt: Date.now(),
+    manual: true
+  }).then(() => {
+    inp.value = "";
+    showToast(`${name} odaya eklendi.`);
+    renderPlayersManageList();
+  });
+}
+
+function removePlayer(playerId) {
+  if (!roomRef || !playerId) return;
+  const target = roomState.players?.[playerId];
+  const label = target?.name || "Oyuncu";
+
+  roomRef.child("players/" + playerId).remove().then(() => {
+    // İlgili oyuncunun kilit/gizli/tahta kayıtlarını da temizleyelim ki sayı şaşmasın
+    const updates = {};
+    updates["bingo/secrets/" + playerId] = null;
+    updates["bingo/boardsByPlayer/" + playerId] = null;
+    updates["bingo/lockedPlayers/" + playerId] = null;
+    updates["bingo/playerBingoLines/" + playerId] = null;
+    updates["trivia/scores/" + playerId] = null;
+    updates["trivia/answeredBy/" + playerId] = null;
+    roomRef.update(updates);
+
+    // Eğer silinen kişi kendi oturumunsa adını sıfırla ki ensureSelfRegistered geri eklemesin
+    if (playerId === session.sessionId) {
+      session.name = "";
+      saveSession();
+      closeModal("playersModal");
+      openJoinModal();
+    } else {
+      renderPlayersManageList();
+    }
+    showToast(`${label} listeden silindi.`);
+  });
+}
 
     function openUnlimitedCatGift(boxLabel) {
       const pool = CAT_REWARDS.filter(c => !localCatReward || c.name !== localCatReward.name);
