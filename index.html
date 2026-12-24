@@ -1139,17 +1139,19 @@ function castLawyerVote(choice) {
     }
 
     function render() {
-      const container = document.getElementById("viewContainer"), players = getPlayerList(), active = getActivePlayer();
-      const banner = document.getElementById("turnBanner");
-      if (currentView !== "home" && active) {
-        banner.style.display = "flex";
-        document.getElementById("bannerTurnText").textContent = `${active.name} ${active.id === session.sessionId ? "(Sen!)" : ""}`;
-      } else banner.style.display = "none";
+  clearInterval(window._lawyerTick);
 
-      if (!session.name) {
-        container.innerHTML = `<section class="hero"><h1 class="serif">Hoş Geldin, Yılbaşı Gecesi ✨</h1><p>Oda kodunu ve sadece kendi adını girerek başla.</p><button class="btn btn-gold mt-3" onclick="openJoinModal()">Adımı Gir & Odaya Katıl</button></section>`;
-        return;
-      }
+  const container = document.getElementById("viewContainer"), players = getPlayerList(), active = getActivePlayer();
+  const banner = document.getElementById("turnBanner");
+  if (currentView !== "home" && active) {
+    banner.style.display = "flex";
+    document.getElementById("bannerTurnText").textContent = `${active.name} ${active.id === session.sessionId ? "(Sen!)" : ""}`;
+  } else banner.style.display = "none";
+
+  if (!session.name) {
+    container.innerHTML = `<section class="hero"><h1 class="serif">Hoş Geldin, Yılbaşı Gecesi ✨</h1><p>Oda kodunu ve sadece kendi adını girerek başla.</p><button class="btn btn-gold mt-3" onclick="openJoinModal()">Adımı Gir & Odaya Katıl</button></section>`;
+    return;
+  }
 
       if (currentView === "home") {
         const recent = (roomState.gifts?.history || []).slice(-3).reverse();
@@ -1405,6 +1407,18 @@ function renderLawyer(container, players) {
     if (currentView === "bingo") render();
   }
 }
+      const lawyer = roomState.lawyer;
+  if (lawyer?.endsAt) {
+    const lRem = Math.max(0, Math.ceil((Number(lawyer.endsAt) - now) / 1000));
+    const lChip = document.getElementById("lawyerTimerChip");
+    if (lChip) {
+      lChip.textContent = `${lRem}s`;
+      lChip.className = "timer-chip" + (lRem > 0 && lRem <= 5 ? " danger" : "");
+    }
+    if (now >= Number(lawyer.endsAt) && !lawyer.revealed && currentView === "lawyer" && roomRef) {
+      roomRef.child("lawyer/revealed").set(true);
+    }
+  }
       const bomb = roomState.bomb;
       if (bomb && bomb.running && bomb.endsAt && now >= bomb.endsAt && bomb.holderId === session.sessionId) {
         roomRef?.child("bomb").update({ running: false, explodedName: session.name }); playTone("boom"); launchConfetti();
