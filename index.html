@@ -420,7 +420,18 @@
   running: false,
   explodedName: ""
 },
-      wheel: { items: ["İtiraf: 2026'daki en saçma harcaman?", "Görev: Sağındakini 10 sn öv", "Joker: Pas hakkı", "Güvenli: Kurabiye molası!"], angle: 0, spinning: false, result: "" },
+     wheel: {
+  entries: [
+    { label: "İtiraf", weight: 1.5, color: "#9e1b24" },
+    { label: "Görev", weight: 1.5, color: "#19643b" },
+    { label: "Ters Köşe", weight: 1.2, color: "#c82838" },
+    { label: "Safe Zone", weight: 0.35, color: "#eab308" },
+    { label: "Pas", weight: 0.4, color: "#6f1017" }
+  ],
+  angle: 0,
+  spinning: false,
+  result: ""
+},
       trivia: { questions: [{ q: "Yılbaşı gecesi en erken uyuyakalma ihtimali olan kim?", options: ["Gece Kuşu", "Sessiz Kahraman", "Çaycı", "Herkes"], answer: 0, note: "Düzenle menüsünden güncelleyebilirsin." }], index: 0, scores: {}, answeredBy: {} },
       capsule: { notes: [], revealed: null }
     };
@@ -1160,14 +1171,98 @@ function startBomb() {
       roomRef.update({ turnIndex: (roomState.turnIndex + 1) % players.length });
       roomRef.child("bomb/holderId").set(next.id); playTone("pop");
     }
-    function spinWheel() {
-      const items = roomState.wheel.items || []; if (!items.length || roomState.wheel.spinning) return;
-      const nextAngle = (roomState.wheel.angle || 0) + 720 + Math.floor(Math.random() * 720);
-      const seg = 360 / items.length;
-      const chosen = items[Math.floor(((360 - ((nextAngle + 90) % 360)) % 360) / seg) % items.length];
-      roomRef.child("wheel").update({ spinning: true, angle: nextAngle });
-      setTimeout(() => { roomRef.child("wheel").update({ spinning: false, result: chosen }); playTone("bingo"); launchConfetti(); advanceTurn(); }, 2350);
-    }
+   let lastAnimatedWheelAngle = 0;
+
+function getWheelEntries() {
+  const w = roomState.wheel || {};
+  if (Array.isArray(w.entries) && w.entries.length) {
+    return w.entries.map((e, i) => ({
+      label: String(e.label || ""),
+      weight: Math.max(0.1, Number(e.weight) || 1),
+      color: e.color || ["#9e1b24", "#19643b", "#c82838", "#eab308", "#6f1017"][i % 5]
+    }));
+  }
+  return [
+    { label: "İtiraf", weight: 1.5, color: "#9e1b24" },
+    { label: "Görev", weight: 1.5, color: "#19643b" },
+    { label: "Ters Köşe", weight: 1.2, color: "#c82838" },
+    { label: "Safe Zone", weight: 0.35, color: "#eab308" },
+    { label: "Pas", weight: 0.4, color: "#6f1017" }
+  ];
+}
+
+function spinWheel() {
+  const entries = getWheelEntries();
+  if (!entries.length || roomState.wheel?.spinning) return;
+
+  const totalWeight = entries.reduce((sum, e) => sum + e.weight, 0);
+  let cursor = 0;
+  const segments = entries.map(e => {
+    const startDeg = (cursor / totalWeight) * 360;
+    cursor += e.weight;
+    const endDeg = (cursor / totalWeight) * 360;
+    return { ...e, startDeg, endDeg };
+  });
+
+  const baseAngle = Number(roomState.wheel?.angle || lastAnimatedWheelAngle || 0);
+  const nextAngle = baseAngle + 1440 + Math.floor(Math.random() * 720);
+  const pointerAngle = (360 - ((nextAngle + 90) % 360)) % 360;
+  const hit = segments.find(s => pointerAngle >= s.startDeg && pointerAngle < s.endDeg) || segments[0];
+
+  lastAnimatedWheelAngle = nextAngle;
+  roomState.wheel.angle = nextAngle;
+  roomState.wheel.spinning = true;
+
+  const canvas = document.getElementById("wheelCanvas");
+  if (canvas) {
+    canvas.style.transition = "transform 3.4s cubic-bezier(0.12, 0.85, 0.22, 1)";
+    requestAnimationFrame(() => {
+      canvas.style.transform = `rotate(${nextAngle}deg)`;
+    });
+  }
+
+  roomRef?.child("wheel").update({ spinning: true, angle: nextAngle });
+
+  clearTimeout(spinWheel._t);
+  spinWheel._t = setTimeout(() => {
+    roomRef?.child("wheel").update({ spinning: false, result: hit.label });
+    playTone(hit.label === "Safe Zone" ? "pop" : "bingo");
+    if (hit.label !== "Safe Zone" && hit.label !== "Pas") launchConfetti();
+    advanceTurn();
+  }, 3450);
+}
+
+function drawWheel() {
+  const c = document.getElementById("wheelCanvas");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  const entries = getWheelEntries();
+  const totalWeight = entries.reduce((sum, e) => sum + e.weight, 0);
+
+  ctx.clearRect(0, 0, 320, 320);
+  let cursorRad = 0;
+
+  for (const e of entries) {
+    const arc = (e.weight / totalWeight) * Math.PI * 2;
+    const start = cursorRad;
+    const end = start + arc;
+    cursorRad = end;
+
+    ctx.beginPath();
+    ctx.moveTo(160, 160);
+    ctx.arc(160, 160, 154, start, end);
+    ctx.fillStyle = e.color;
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(160, 160);
+    ctx.rotate(start + arc / 2);
+    ctx.fillStyle = e.label === "Safe Zone" ? "#2b1316" : "#fff8e7";
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText(e.label, 48, 4);
+    ctx.restore();
+  }
+}
     function answerTrivia(optIdx) {
       if (!session.name) return openJoinModal();
       const q = (roomState.trivia.questions || [])[roomState.trivia.index || 0]; if (!q) return;
@@ -1479,22 +1574,56 @@ function renderLawyer(container, players) {
 }
 
     function renderWheel(container) {
-      const w = roomState.wheel || {};
-      container.innerHTML = `<div class="card" style="text-align:center;"><div class="row-gap" style="justify-content:space-between;"><h2 class="serif">İtiraf & Cesaret Çarkı</h2><button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button></div>
-        <div class="wheel-wrap"><div class="wheel-pointer"></div><canvas id="wheelCanvas" width="320" height="320" style="transform:rotate(${w.angle || 0}deg);transition:transform 2.35s cubic-bezier(0.18,0.89,0.32,1);"></canvas><button class="btn btn-primary" ${w.spinning ? "disabled" : ""} onclick="spinWheel()">Çarkı Çevir</button></div>
-        ${w.result ? `<div class="pill active-turn" style="font-size:14px;">${escapeHtml(w.result)}</div>` : ""}</div>`;
-      drawWheel();
-    }
-    function drawWheel() {
-      const c = document.getElementById("wheelCanvas"); if (!c) return;
-      const ctx = c.getContext("2d"), items = roomState.wheel.items || ["İtiraf", "Görev"], colors = ["#9e1b24", "#19643b", "#d49b27", "#c82838", "#6f1017", "#268251"];
-      const arc = (Math.PI * 2) / items.length; ctx.clearRect(0, 0, 320, 320);
-      items.forEach((it, i) => {
-        const s = i * arc; ctx.beginPath(); ctx.moveTo(160, 160); ctx.arc(160, 160, 154, s, s + arc);
-        ctx.fillStyle = colors[i % colors.length]; ctx.fill(); ctx.save(); ctx.translate(160, 160); ctx.rotate(s + arc / 2);
-        ctx.fillStyle = "#fff8e7"; ctx.font = "bold 12px sans-serif"; ctx.fillText(String(it).slice(0, 18), 44, 4); ctx.restore();
-      });
-    }
+  const w = roomState.wheel || {};
+  const targetAngle = Math.max(Number(w.angle || 0), lastAnimatedWheelAngle);
+  container.innerHTML = `
+    <div class="card" style="text-align:center;">
+      <div class="row-gap" style="justify-content:space-between;">
+        <h2 class="serif">Çark</h2>
+        <button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button>
+      </div>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheelCanvas" width="320" height="320"
+          style="transform:rotate(${targetAngle}deg);transition:transform 3.4s cubic-bezier(0.12, 0.85, 0.22, 1);"></canvas>
+        <button class="btn btn-primary" ${w.spinning ? "disabled" : ""} onclick="spinWheel()">Çarkı Çevir</button>
+      </div>
+      ${w.result ? `<div class="pill active-turn" style="font-size:15px;">${escapeHtml(w.result)}</div>` : ""}
+    </div>`;
+  drawWheel();
+}
+
+function drawWheel() {
+  const c = document.getElementById("wheelCanvas");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  const entries = getWheelEntries();
+  const totalWeight = entries.reduce((sum, e) => sum + e.weight, 0);
+
+  ctx.clearRect(0, 0, 320, 320);
+  let cursorRad = 0;
+
+  for (const e of entries) {
+    const arc = (e.weight / totalWeight) * Math.PI * 2;
+    const start = cursorRad;
+    const end = start + arc;
+    cursorRad = end;
+
+    ctx.beginPath();
+    ctx.moveTo(160, 160);
+    ctx.arc(160, 160, 154, start, end);
+    ctx.fillStyle = e.color;
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(160, 160);
+    ctx.rotate(start + arc / 2);
+    ctx.fillStyle = e.label === "Safe Zone" ? "#2b1316" : "#fff8e7";
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText(e.label, 48, 4);
+    ctx.restore();
+  }
+}
 
     function renderTrivia(container) {
       const t = roomState.trivia || {}, qs = t.questions || [], q = qs[t.index || 0], myChoice = (t.answeredBy || {})[session.sessionId];
