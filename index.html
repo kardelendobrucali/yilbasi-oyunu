@@ -1256,11 +1256,10 @@ function renderLawyer(container, players) {
   const l = roomState.lawyer || {};
   const topic = (l.topics || [])[l.topicIndex || 0] || "Başlık yok";
   const votesObj = l.votes || {};
-  const votes = Object.values(votesObj);
 
   const lawyerA = l.lawyerA || "";
   const lawyerB = l.lawyerB || "";
-  const isLawyer = session.name && (session.name === lawyerA || session.name === lawyerB);
+  const isLawyer = Boolean(session.name && (session.name === lawyerA || session.name === lawyerB));
   const myVote = votesObj[session.sessionId]?.choice || "";
 
   // Avukatlar hariç oy vermesi gereken hakim listesi
@@ -1270,10 +1269,14 @@ function renderLawyer(container, players) {
     .filter(([pid]) => eligibleJudges.length === 0 || judgeIds.has(pid))
     .map(([, v]) => v);
 
-  const remainingSec = l.endsAt ? Math.max(0, Math.ceil((l.endsAt - Date.now()) / 1000)) : 0;
-  const timeExpired = Boolean(l.endsAt && Date.now() >= l.endsAt);
+  const hasTimerStarted = Boolean(l.endsAt);
+  const remainingSec = hasTimerStarted ? Math.max(0, Math.ceil((Number(l.endsAt) - Date.now()) / 1000)) : 0;
+  const timeExpired = Boolean(hasTimerStarted && Date.now() >= Number(l.endsAt));
   const allJudgesVoted = Boolean(lawyerA && lawyerB && eligibleJudges.length > 0 && validVotes.length >= eligibleJudges.length);
-  const showResults = Boolean(l.revealed || allJudgesVoted || (timeExpired && validVotes.length > 0));
+
+  // Süre bitmeden oy açılamaz; avukatlar ve sonuçlar açılınca kimse oy veremez
+  const canVote = Boolean(hasTimerStarted && timeExpired && !isLawyer && !l.revealed);
+  const showResults = Boolean(l.revealed || (timeExpired && allJudgesVoted));
 
   if (allJudgesVoted && !l.revealed && roomRef) {
     roomRef.child("lawyer/revealed").set(true);
@@ -1297,6 +1300,16 @@ function renderLawyer(container, players) {
     }
   }
 
+  const voteHint = !hasTimerStarted
+    ? "Önce savunma süresini başlat; süre bitince oylama açılacak."
+    : !timeExpired
+      ? `Savunma sürüyor — oylama süre bitince açılacak (${remainingSec}s).`
+      : isLawyer
+        ? "Avukatlar oy veremez; hakimlerin oyları bekleniyor."
+        : showResults
+          ? "Oylama tamamlandı, sonuçlar açık."
+          : "Süre bitti! Hakim oylarını verebilirsin.";
+
   container.innerHTML = `
     <div class="card">
       <div class="row-gap" style="justify-content:space-between;">
@@ -1306,7 +1319,7 @@ function renderLawyer(container, players) {
       <p class="mt-3" style="font-size:17px;font-weight:700;">“${escapeHtml(topic)}”</p>
       <div class="row-gap mt-2">
         <span class="timer-chip ${remainingSec > 0 && remainingSec <= 5 ? "danger" : ""}" id="lawyerTimerChip">
-          ${l.endsAt ? `${remainingSec}s` : `${l.duration || 20}s`}
+          ${hasTimerStarted ? `${remainingSec}s` : `${l.duration || 20}s`}
         </span>
         <span class="pill">Hakim oyu: ${validVotes.length}/${eligibleJudges.length}</span>
         ${isLawyer ? `<span class="pill active-turn">Sen Avukatsın (Oy yok)</span>` : ""}
@@ -1324,16 +1337,16 @@ function renderLawyer(container, players) {
     <div class="card">
       <div class="row-gap" style="justify-content:space-between;">
         <h3 class="serif">Hakim Oylaması</h3>
-        <span class="muted">${showResults ? "Sonuçlar açık" : "Oylar gizli"}</span>
+        <span class="muted">${showResults ? "Sonuçlar açık" : (canVote ? "Oylama açık" : "Oylama kilitli")}</span>
       </div>
       <div class="row-gap mt-3">
-        <button class="btn btn-pine" style="flex:1;" ${isLawyer || showResults ? "disabled" : ""} onclick="castLawyerVote('A')">
+        <button class="btn btn-pine" style="flex:1;" ${!canVote ? "disabled" : ""} onclick="castLawyerVote('A')">
           ${escapeHtml(lawyerA || "Avukat 1")} ${showResults ? `(${countA})` : (myVote === "A" ? "✓ Oy Verildi" : "")}
         </button>
-        <button class="btn btn-primary" style="flex:1;" ${isLawyer || showResults ? "disabled" : ""} onclick="castLawyerVote('B')">
+        <button class="btn btn-primary" style="flex:1;" ${!canVote ? "disabled" : ""} onclick="castLawyerVote('B')">
           ${escapeHtml(lawyerB || "Avukat 2")} ${showResults ? `(${countB})` : (myVote === "B" ? "✓ Oy Verildi" : "")}
         </button>
-        <button class="btn btn-gold" ${isLawyer || showResults ? "disabled" : ""} onclick="castLawyerVote('draw')">
+        <button class="btn btn-gold" ${!canVote ? "disabled" : ""} onclick="castLawyerVote('draw')">
           Berabere ${showResults ? `(${countDraw})` : (myVote === "draw" ? "✓" : "")}
         </button>
       </div>
@@ -1343,8 +1356,24 @@ function renderLawyer(container, players) {
           <div class="muted mt-2">
             ${escapeHtml(lawyerA)}: ${countA} • ${escapeHtml(lawyerB)}: ${countB} • Berabere: ${countDraw}
           </div>
-        </div>` : `<p class="muted mt-3">Tüm hakimler oy verince (veya süre bitince) kazanan otomatik açıklanır.</p>`}
+        </div>` : `<p class="muted mt-3">${escapeHtml(voteHint)}</p>`}
     </div>`;
+
+  clearInterval(window._lawyerTick);
+  if (hasTimerStarted && !timeExpired && !l.revealed) {
+    window._lawyerTick = setInterval(() => {
+      const rem = Math.max(0, Math.ceil((Number(l.endsAt) - Date.now()) / 1000));
+      const chip = document.getElementById("lawyerTimerChip");
+      if (chip) {
+        chip.textContent = `${rem}s`;
+        chip.className = "timer-chip" + (rem > 0 && rem <= 5 ? " danger" : "");
+      }
+      if (rem <= 0) {
+        clearInterval(window._lawyerTick);
+        if (currentView === "lawyer") render();
+      }
+    }, 500);
+  }
 }
 
     function renderBomb(container, players) {
