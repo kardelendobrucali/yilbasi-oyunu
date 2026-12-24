@@ -8,74 +8,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-   :root {
-      --cream: #f5ebd9;        /* sıcak bej */
-      --cream-2: #ead8bc;      /* koyu bej */
-      --card: rgba(252, 246, 236, 0.95);
+    :root {
+      --cream: #f5ebd9;
+      --cream-2: #ead8bc;
+      --card: rgba(253, 247, 237, 0.96);
       --ink: #2b1316;
       --muted: #6b4947;
-      --bordeaux: #9e1b24;     /* yılbaşı kırmızısı */
+      --bordeaux: #9e1b24;
       --bordeaux-dark: #6f1017;
-      --pine: #19643b;         /* çam yeşili */
+      --pine: #19643b;
       --pine-soft: #dff2e7;
-      --gold: #d49b27;         /* sıcak altın */
+      --gold: #d49b27;
       --gold-soft: #faecc8;
-      --candy: #c82838;        /* parlak kırmızı vurgu */
+      --candy: #c82838;
       --candy-soft: #fce2e5;
-      --border: rgba(158, 27, 36, 0.18);
-      --shadow: 0 12px 30px rgba(68, 17, 22, 0.12);
-      --radius: 20px;
-    }
-
-    /* Yanıp sönen yılbaşı LED zinciri */
-    .string-lights {
-      display: flex;
-      justify-content: space-around;
-      align-items: flex-start;
-      gap: 4px;
-      padding: 0 10px 8px;
-      margin-top: -4px;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .bulb {
-      position: relative;
-      width: 10px;
-      height: 15px;
-      border-radius: 50% 50% 45% 45%;
-      flex: 0 0 auto;
-      animation: ledBlink 1.8s infinite ease-in-out;
-    }
-    .bulb::before {
-      content: "";
-      position: absolute;
-      top: -4px;
-      left: 2px;
-      width: 6px;
-      height: 5px;
-      border-radius: 2px;
-      background: #2f2421;
-    }
-    .bulb.red    { background: #e11d48; color: #fb7185; animation-delay: 0s; }
-    .bulb.green  { background: #16a34a; color: #4ade80; animation-delay: 0.45s; }
-    .bulb.gold   { background: #eab308; color: #fde047; animation-delay: 0.9s; }
-    .bulb.beige  { background: #fff3d6; color: #fef9c3; animation-delay: 1.35s; }
-
-    @keyframes ledBlink {
-      0%, 100% {
-        opacity: 1;
-        box-shadow: 0 0 10px currentColor, 0 0 18px currentColor;
-        transform: translateY(0);
-      }
-      50% {
-        opacity: 0.35;
-        box-shadow: 0 0 2px currentColor;
-        transform: translateY(1px);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .bulb { animation: none; }
+      --border: rgba(158, 27, 36, 0.22);
+      --shadow: 0 12px 30px rgba(68, 17, 22, 0.14);
+      --radius: 22px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -84,366 +33,247 @@
       padding: 0;
       min-height: 100%;
       background:
-        radial-gradient(circle at 12% 8%, rgba(217, 93, 123, 0.16), transparent 42%),
-        radial-gradient(circle at 88% 14%, rgba(31, 92, 71, 0.15), transparent 45%),
-        radial-gradient(circle at 50% 100%, rgba(201, 138, 46, 0.18), transparent 52%),
-        linear-gradient(180deg, #f5ebd9 0%, #e8d5b7 100%);
+        radial-gradient(circle at 12% 8%, rgba(200, 40, 56, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(25, 100, 59, 0.16), transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(212, 155, 39, 0.22), transparent 52%),
+        linear-gradient(180deg, #f5ebd9 0%, #ead8bc 100%);
       color: var(--ink);
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
       overflow-x: hidden;
     }
 
-    h1, h2, h3, .serif {
-      font-family: "Fraunces", Georgia, serif;
-      margin: 0;
-      letter-spacing: -0.01em;
-    }
+    h1, h2, h3, .serif { font-family: "Fraunces", Georgia, serif; margin: 0; letter-spacing: -0.01em; }
 
     #snowCanvas, #confettiCanvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      width: 100%;
-      height: 100%;
+      position: fixed; inset: 0; pointer-events: none; width: 100%; height: 100%;
     }
-    #snowCanvas { z-index: 1; opacity: 0.75; }
-    #confettiCanvas { z-index: 60; }
+    #snowCanvas { z-index: 1; opacity: 0.78; }
+    #confettiCanvas { z-index: 70; }
 
-    .app-shell {
-      position: relative;
-      z-index: 2;
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 14px 14px 56px;
+    .app-shell { position: relative; z-index: 2; max-width: 780px; margin: 0 auto; padding: 10px 14px 64px; }
+
+    /* Yanıp sönen LED ışık zinciri */
+    .string-lights {
+      display: flex; justify-content: space-around; align-items: flex-start;
+      gap: 4px; padding: 2px 10px 10px; pointer-events: none; overflow: hidden;
+    }
+    .bulb {
+      position: relative; width: 10px; height: 15px; border-radius: 50% 50% 45% 45%;
+      flex: 0 0 auto; animation: ledBlink 1.7s infinite ease-in-out;
+    }
+    .bulb::before {
+      content: ""; position: absolute; top: -4px; left: 2px; width: 6px; height: 5px;
+      border-radius: 2px; background: #2f2421;
+    }
+    .bulb.red { background: #e11d48; color: #fb7185; animation-delay: 0s; }
+    .bulb.green { background: #16a34a; color: #4ade80; animation-delay: 0.42s; }
+    .bulb.gold { background: #eab308; color: #fde047; animation-delay: 0.84s; }
+    .bulb.beige { background: #fff4d8; color: #fef9c3; animation-delay: 1.26s; }
+    @keyframes ledBlink {
+      0%, 100% { opacity: 1; box-shadow: 0 0 10px currentColor, 0 0 18px currentColor; transform: translateY(0); }
+      50% { opacity: 0.35; box-shadow: 0 0 2px currentColor; transform: translateY(1px); }
     }
 
     .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 12px 16px;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(10px);
-      position: sticky;
-      top: 10px;
-      z-index: 20;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card); border: 1.5px solid rgba(212, 155, 39, 0.45);
+      border-radius: 24px; padding: 12px 16px; box-shadow: var(--shadow);
+      backdrop-filter: blur(10px); position: sticky; top: 8px; z-index: 25;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .ribbon {
-      width: 40px;
-      height: 40px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--bordeaux), var(--candy));
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 20px;
-      box-shadow: 0 6px 16px rgba(122, 31, 54, 0.25);
+      width: 40px; height: 40px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--bordeaux), var(--pine));
+      color: #fff8e7; display: grid; place-items: center; font-size: 20px;
+      border: 1.5px solid var(--gold); box-shadow: 0 6px 16px rgba(111, 16, 23, 0.25);
     }
     .brand-title { font-size: 16px; font-weight: 700; color: var(--bordeaux-dark); }
-    .brand-sub { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .brand-sub { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    .dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: #9ca3af; display: inline-block;
-    }
-    .dot.live { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; display: inline-block; }
+    .dot.live { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22); }
     .dot.warn { background: var(--gold); }
 
-    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    button, input, select, textarea {
-      font-family: inherit;
-      font-size: 14px;
-    }
+    .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    button, input, select, textarea { font-family: inherit; font-size: 14px; }
 
     .btn {
-      border: 0;
-      border-radius: 14px;
-      padding: 10px 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      border: 0; border-radius: 14px; padding: 10px 14px; font-weight: 700; cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.48; cursor: not-allowed; }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--bordeaux), var(--candy));
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(122, 31, 54, 0.22);
-    }
-    .btn-pine {
-      background: linear-gradient(135deg, var(--pine), #2d7d62);
-      color: #fff;
-    }
-    .btn-gold {
-      background: linear-gradient(135deg, var(--gold), #e4ab4d);
-      color: #2c161b;
-    }
-    .btn-soft {
-      background: var(--cream-2);
-      color: var(--bordeaux-dark);
-      border: 1px solid var(--border);
-    }
+    .btn-primary { background: linear-gradient(135deg, var(--bordeaux), var(--candy)); color: #fff8e7; box-shadow: 0 6px 16px rgba(158, 27, 36, 0.24); }
+    .btn-pine { background: linear-gradient(135deg, var(--pine), #268251); color: #fff8e7; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), #ecc058); color: #2b1316; }
+    .btn-soft { background: var(--cream-2); color: var(--bordeaux-dark); border: 1px solid var(--border); }
     .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 11px; }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-top: 14px;
-      box-shadow: var(--shadow);
+      background: var(--card); border: 1.5px solid rgba(212, 155, 39, 0.35);
+      border-radius: var(--radius); padding: 18px; margin-top: 14px; box-shadow: var(--shadow);
     }
 
     .hero {
-      text-align: center;
-      padding: 24px 18px;
-      background:
-        linear-gradient(145deg, rgba(122, 31, 54, 0.96), rgba(31, 92, 71, 0.94));
-      color: #fff8f0;
-      border-radius: 26px;
-      margin-top: 14px;
-      box-shadow: 0 16px 36px rgba(61, 17, 30, 0.22);
+      text-align: center; padding: 24px 18px;
+      background: linear-gradient(145deg, rgba(128, 20, 31, 0.97), rgba(23, 92, 55, 0.96));
+      color: #fff6e5; border-radius: 26px; margin-top: 14px;
+      border: 2px solid rgba(236, 192, 88, 0.65);
+      box-shadow: 0 16px 36px rgba(68, 17, 22, 0.24);
+      position: relative; overflow: hidden;
     }
-    .hero p { color: rgba(255, 248, 240, 0.88); margin: 8px auto 0; max-width: 520px; font-size: 14px; line-height: 1.5; }
+    .hero::after {
+      content: "✦  ❄  ✦  ❄  ✦";
+      position: absolute; top: 8px; right: 14px; font-size: 12px; color: rgba(250, 236, 200, 0.55); letter-spacing: 3px;
+    }
+    .hero p { color: rgba(255, 246, 229, 0.9); margin: 8px auto 0; max-width: 520px; font-size: 14px; line-height: 1.5; }
 
     .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .pill {
-      background: var(--cream-2);
-      border: 1px solid var(--border);
-      color: var(--ink);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
+      background: #fff6e5; border: 1.5px solid rgba(212, 155, 39, 0.5);
+      color: var(--bordeaux-dark); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700;
     }
-    .pill.active-turn {
-      background: var(--pine-soft);
-      border-color: var(--pine);
-      color: var(--pine);
-    }
+    .pill.active-turn { background: var(--pine-soft); border-color: var(--pine); color: var(--pine); }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
     @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
 
+    /* Süslü Yılbaşı Oyun Kartları */
     .game-tile {
-      text-align: left;
-      background: #fff;
-      border: 1.5px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      position: relative; text-align: left; border-radius: 22px; padding: 18px 16px 16px;
+      cursor: pointer; transition: transform 0.16s ease, box-shadow 0.16s ease;
+      display: flex; flex-direction: column; gap: 7px; overflow: hidden;
+      border: 2px solid transparent; box-shadow: 0 10px 22px rgba(68, 17, 22, 0.11);
     }
-    .game-tile:hover { transform: translateY(-2px); border-color: var(--candy); }
+    .game-tile:hover { transform: translateY(-3px) scale(1.01); }
+    .game-tile::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 7px;
+      background: repeating-linear-gradient(90deg, var(--bordeaux) 0 12px, #fff8e7 12px 20px, var(--pine) 20px 32px, var(--gold) 32px 40px);
+    }
+    .tile-red { background: linear-gradient(165deg, #fff6f4 0%, #fde6e8 100%); border-color: rgba(158, 27, 36, 0.35); }
+    .tile-green { background: linear-gradient(165deg, #f3fbf6 0%, #def2e6 100%); border-color: rgba(25, 100, 59, 0.35); }
+    .tile-gold { background: linear-gradient(165deg, #fffaf0 0%, #faecc8 100%); border-color: rgba(212, 155, 39, 0.45); }
+    .tile-ornament {
+      position: absolute; right: 12px; bottom: 10px; font-size: 28px; opacity: 0.22; pointer-events: none;
+    }
     .game-badge {
-      display: inline-flex;
-      align-self: flex-start;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--candy-soft);
-      color: var(--bordeaux-dark);
+      display: inline-flex; align-self: flex-start; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; background: var(--bordeaux); color: #fff8e7;
     }
-    .game-badge.pine { background: var(--pine-soft); color: var(--pine); }
-    .game-badge.gold { background: var(--gold-soft); color: #7a4b07; }
+    .game-badge.pine { background: var(--pine); color: #fff8e7; }
+    .game-badge.gold { background: var(--gold); color: #2b1316; }
+
+    /* Köşedeki Hediye Ağacı & Kedi Kutuları */
+    .tree-corner {
+      margin-top: 16px;
+      border-radius: 26px;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 86% 24%, rgba(25, 100, 59, 0.16), transparent 45%),
+        linear-gradient(135deg, #fff7e6 0%, #f5e2c4 100%);
+      border: 2px solid rgba(212, 155, 39, 0.6);
+      box-shadow: var(--shadow);
+    }
+    .tree-layout {
+      display: grid;
+      grid-template-columns: 1fr 140px;
+      gap: 14px;
+      align-items: center;
+    }
+    @media (max-width: 580px) {
+      .tree-layout { grid-template-columns: 1fr; }
+      .tree-svg-wrap { justify-self: center; }
+    }
+    .gift-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .gift-box {
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 11px 14px;
+      background: linear-gradient(145deg, var(--bordeaux), var(--candy));
+      color: #fff8e7;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 7px 16px rgba(111, 16, 23, 0.24);
+      transition: transform 0.14s ease;
+    }
+    .gift-box:nth-child(2n) { background: linear-gradient(145deg, var(--pine), #2a8756); }
+    .gift-box:hover { transform: translateY(-2px) rotate(-1deg); }
+
+    .cat-reward-card {
+      margin-top: 14px;
+      background: #fffdf8;
+      border: 2px dashed var(--bordeaux);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
 
     .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
     .field label { font-size: 12.5px; font-weight: 700; color: var(--muted); }
     input[type="text"], input[type="number"], select, textarea {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 13px;
-      border: 1.5px solid var(--border);
-      background: #fff;
-      color: var(--ink);
-      outline: none;
+      width: 100%; padding: 11px 13px; border-radius: 13px;
+      border: 1.5px solid var(--border); background: #fff; color: var(--ink); outline: none;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--bordeaux); }
 
     .turn-banner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
-      border-radius: 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; border-radius: 18px;
       background: linear-gradient(90deg, var(--gold-soft), var(--candy-soft));
-      border: 1px solid rgba(201, 138, 46, 0.35);
-      margin-top: 12px;
+      border: 1.5px solid rgba(212, 155, 39, 0.5); margin-top: 12px;
     }
     .timer-chip {
-      font-weight: 800;
-      font-size: 15px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--bordeaux-dark);
-      color: #fff;
-      min-width: 72px;
-      text-align: center;
+      font-weight: 800; font-size: 15px; padding: 6px 12px; border-radius: 999px;
+      background: var(--bordeaux-dark); color: #fff; min-width: 72px; text-align: center;
     }
     .timer-chip.danger { background: #b91c1c; animation: pulse 0.7s infinite; }
     @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 
-    /* 6x3 Bingo Grid */
-    .bingo-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 9px;
-      margin-top: 12px;
-    }
+    .bingo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 12px; }
     .bingo-cell {
-      background: #fff;
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 8px;
-      min-height: 92px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.14s ease;
+      background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 10px 8px;
+      min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+      cursor: pointer; text-align: left;
     }
-    .bingo-cell:hover:not(:disabled) { border-color: var(--bordeaux); transform: translateY(-1px); }
-    .bingo-cell.matched {
-      background: var(--pine-soft);
-      border-color: var(--pine);
-    }
-    .bingo-cell.selected {
-      outline: 3px solid var(--gold);
-    }
+    .bingo-cell.matched { background: var(--pine-soft); border-color: var(--pine); }
+    .bingo-cell.selected { outline: 3px solid var(--gold); }
     .bingo-text { font-size: 12px; font-weight: 600; line-height: 1.35; }
-    .bingo-owner {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--pine);
-      background: #fff;
-      padding: 2px 7px;
-      border-radius: 999px;
-      align-self: flex-start;
-    }
-    .bingo-real {
-      font-size: 10.5px;
-      color: var(--bordeaux);
-      font-weight: 700;
-    }
+    .bingo-owner { font-size: 11px; font-weight: 800; color: var(--pine); background: #fff; padding: 2px 7px; border-radius: 999px; align-self: flex-start; }
+    .bingo-real { font-size: 10.5px; color: var(--bordeaux); font-weight: 700; }
 
-    /* Wheel */
-    .wheel-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      margin: 12px 0;
-    }
+    .wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 12px 0; }
     .wheel-pointer {
-      width: 0; height: 0;
-      border-left: 14px solid transparent;
-      border-right: 14px solid transparent;
-      border-top: 26px solid var(--bordeaux-dark);
-      margin-bottom: -18px;
-      z-index: 3;
+      width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent;
+      border-top: 26px solid var(--bordeaux-dark); margin-bottom: -18px; z-index: 3;
     }
-    #wheelCanvas {
-      width: 260px;
-      height: 260px;
-      max-width: 74vw;
-      max-height: 74vw;
-      border-radius: 50%;
-      box-shadow: 0 12px 28px rgba(44, 22, 27, 0.22);
-      border: 6px solid #fff;
-    }
+    #wheelCanvas { width: 260px; height: 260px; max-width: 74vw; max-height: 74vw; border-radius: 50%; border: 6px solid var(--gold); }
 
-    .option-btn {
-      width: 100%;
-      text-align: left;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border);
-      background: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .option-btn { width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--border); background: #fff; font-weight: 600; cursor: pointer; }
     .option-btn.correct { background: var(--pine-soft); border-color: var(--pine); color: var(--pine); }
     .option-btn.wrong { background: var(--candy-soft); border-color: var(--bordeaux); color: var(--bordeaux-dark); }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(34, 13, 19, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(34, 13, 19, 0.58); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
-    .modal-card {
-      background: var(--cream);
-      border-radius: 24px;
-      padding: 20px;
-      width: 100%;
-      max-width: 560px;
-      max-height: 86vh;
-      overflow-y: auto;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
-    }
+    .modal-card { background: var(--cream); border-radius: 24px; padding: 20px; width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto; border: 2px solid var(--gold); }
 
     .toast {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(100px);
-      background: var(--bordeaux-dark);
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 13px;
-      z-index: 80;
-      transition: transform 0.24s ease;
-      white-space: nowrap;
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(120px);
+      background: var(--bordeaux-dark); color: #fff8e7; padding: 10px 18px; border-radius: 999px;
+      font-weight: 700; font-size: 13px; z-index: 90; transition: transform 0.24s ease;
+      max-width: 92vw; text-align: center; border: 1px solid var(--gold);
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
-
     .muted { color: var(--muted); font-size: 13px; }
     .row-gap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .mt-2 { margin-top: 10px; }
     .mt-3 { margin-top: 14px; }
-    .list-item {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      align-items: center;
-    }
+    .list-item { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-top: 8px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
   </style>
 </head>
 <body>
@@ -457,6 +287,7 @@
       <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span><span class="bulb beige"></span>
       <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span><span class="bulb beige"></span>
     </div>
+
     <header class="topbar">
       <div class="brand" onclick="setView('home')">
         <div class="ribbon">🎄</div>
@@ -490,19 +321,13 @@
     <main id="viewContainer"></main>
   </div>
 
-  <!-- Join / Identity Modal -->
+  <!-- Join Modal -->
   <div class="modal-backdrop" id="joinModal">
     <div class="modal-card">
       <h2 class="serif">Odaya Katıl</h2>
-      <p class="muted mt-2">Her telefon kendi oturumunda oynar. Sadece kendi adını gir; oda kodunu arkadaşlarınla aynı yaz.</p>
-      <div class="field mt-3">
-        <label>Oda Kodu</label>
-        <input type="text" id="inputRoomCode" placeholder="Örn: YIL2026" maxlength="18" />
-      </div>
-      <div class="field">
-        <label>Senin Adın</label>
-        <input type="text" id="inputPlayerName" placeholder="Örn: Kardelen" maxlength="24" />
-      </div>
+      <p class="muted mt-2">Her telefon kendi oturumunda oynar. Oda kodunu ve sadece kendi adını gir.</p>
+      <div class="field mt-3"><label>Oda Kodu</label><input type="text" id="inputRoomCode" placeholder="Örn: YIL2026" maxlength="18" /></div>
+      <div class="field"><label>Senin Adın</label><input type="text" id="inputPlayerName" placeholder="Örn: Aslı" maxlength="24" /></div>
       <div class="row-gap mt-3">
         <button class="btn btn-primary" style="flex:1;" onclick="saveJoin()">Odaya Gir</button>
         <button class="btn btn-soft" onclick="closeModal('joinModal')">Kapat</button>
@@ -514,29 +339,11 @@
   <div class="modal-backdrop" id="editorModal">
     <div class="modal-card">
       <h2 class="serif">Oyun İçeriklerini Düzenle</h2>
-      <p class="muted mt-2">Şeytanın Avukatı, Çark, Trivia ve Bomba listeleri odaya kaydedilir.</p>
-
-      <div class="field mt-3">
-        <label>Şeytanın Avukatı Süresi (saniye)</label>
-        <input type="number" id="editLawyerSec" min="5" max="120" value="20" />
-      </div>
-      <div class="field">
-        <label>Şeytanın Avukatı Başlıkları (her satıra 1 başlık)</label>
-        <textarea id="editLawyerTopics" rows="3"></textarea>
-      </div>
-      <div class="field">
-        <label>Paslı Bomba Konuları (her satıra 1 konu)</label>
-        <textarea id="editBombTopics" rows="3"></textarea>
-      </div>
-      <div class="field">
-        <label>İtiraf & Cesaret Çarkı Dilimleri (her satıra 1 madde)</label>
-        <textarea id="editWheelItems" rows="4"></textarea>
-      </div>
-      <div class="field">
-        <label>Trivia Soruları (JSON: [{q, options:[...], answer:0, note:""}])</label>
-        <textarea id="editTriviaJson" rows="5"></textarea>
-      </div>
-
+      <div class="field mt-3"><label>Şeytanın Avukatı Süresi (sn)</label><input type="number" id="editLawyerSec" min="5" max="120" value="20" /></div>
+      <div class="field"><label>Şeytanın Avukatı Başlıkları</label><textarea id="editLawyerTopics" rows="3"></textarea></div>
+      <div class="field"><label>Paslı Bomba Konuları</label><textarea id="editBombTopics" rows="3"></textarea></div>
+      <div class="field"><label>Çark Dilimleri</label><textarea id="editWheelItems" rows="4"></textarea></div>
+      <div class="field"><label>Trivia Soruları (JSON)</label><textarea id="editTriviaJson" rows="5"></textarea></div>
       <div class="row-gap mt-3">
         <button class="btn btn-pine" style="flex:1;" onclick="saveEditor()">Odaya Kaydet</button>
         <button class="btn btn-soft" onclick="closeModal('editorModal')">Kapat</button>
@@ -546,7 +353,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- Firebase Compat SDK (Single HTML, no bundler) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
@@ -561,149 +367,75 @@
       measurementId: "G-VL9QZYPP8G"
     };
 
+    const CAT_REWARDS = [
+      { name: "Şapkalı Pamuk", coat: "#fff8f0", ear: "#f2c6c2", accent: "#c82838", title: "Kırmızı Bere Uzmanı", power: "Gece boyunca ekstra tatlılık" },
+      { name: "Sarıklı Tarçın", coat: "#e59a52", ear: "#b66828", accent: "#19643b", title: "Çam Dalı Gürzü", power: "Sıradaki pas hakkını kutsar" },
+      { name: "Altın Bıyık Tekir", coat: "#d9b98c", ear: "#b58e5e", accent: "#d49b27", title: "Simli Kedi Lordu", power: "Şans çarkına +100 karizma" },
+      { name: "Işık Kemiren Kömür", coat: "#3b353c", ear: "#6d5863", accent: "#eab308", title: "LED Sabotajcısı", power: "Bomba süresini gözle korkutur" },
+      { name: "Kurabiye Mochi", coat: "#f3e3d0", ear: "#d7a99b", accent: "#9e1b24", title: "Tarçınlı Kurabiye", power: "Kötü oyları eritir" },
+      { name: "Baston Şeker Smokin", coat: "#ffffff", ear: "#e11d48", accent: "#16a34a", title: "Smokinli Patili", power: "Trivia'da gizli özgüven" },
+      { name: "Kar Tanesi Luna", coat: "#eef4fb", ear: "#f5b7c6", accent: "#d49b27", title: "Kış Perisi", power: "Bingo'da tek bakışta ipucu" },
+      { name: "Karton Kutu Baronu", coat: "#c9966b", ear: "#9b6b43", accent: "#6f1017", title: "Kutu Mimarı", power: "Her hediyeyi sahiplenir" }
+    ];
+
     const DEFAULT_ROOM_DATA = {
-      activeGame: "bingo",
-      turnIndex: 0,
-      turnDeadline: 0,
-      turnSeconds: 25,
-      players: {},
-      bingo: {
-        phase: "write", // write | play | reveal
-        secrets: {}, // sessionId -> { name, items: [s1, s2] }
-        board: [], // 18 items: { id, text, ownerName, ownerId, matchedName, matchedBy }
-        selectedIndex: null,
-        bingoCount: 0,
-        lastBingoText: ""
-      },
-      lawyer: {
-        duration: 20,
-        topics: [
-          "Ananaslı pizza yılbaşı sofrasının kralıdır",
-          "Sabah 5 alarmı kurmak tembellik değil stratejidir",
-          "Gruptaki sesli mesajlar 2x hızda dinlenmeli"
-        ],
-        topicIndex: 0,
-        lawyerA: "",
-        lawyerB: "",
-        endsAt: 0,
-        votes: {} // sessionId -> 'A' | 'B' | 'draw'
-      },
-      bomb: {
-        topics: [
-          "Kışın içilen sıcak şeyler",
-          "Grupta en çok duyulan bahane",
-          "Yılbaşında yenilen tatlılar"
-        ],
-        topic: "Kışın içilen sıcak şeyler",
-        holderId: "",
-        endsAt: 0,
-        running: false,
-        explodedName: ""
-      },
-      wheel: {
-        items: [
-          "İtiraf: 2026'daki en saçma harcaman?",
-          "Görev: Sağındakini 10 sn abartılı öv",
-          "Joker: Bir sonraki turda pas hakkı",
-          "Güvenli: Kurabiye molası, yırttın!",
-          "İtiraf: En son kime yalan söyledin?",
-          "Görev: Son 3 fotoğrafından birini göster"
-        ],
-        angle: 0,
-        spinning: false,
-        result: ""
-      },
-      trivia: {
-        questions: [
-          {
-            q: "Yılbaşı gecesi ekibin en erken uyuyakalma ihtimali olan üyesi kimdir?",
-            options: ["Klasik Gece Kuşu", "Sessiz Kahraman", "Çaycı", "Herkes"],
-            answer: 0,
-            note: "Soruları Düzenle menüsünden kendi grubunuza göre güncelleyebilirsiniz."
-          }
-        ],
-        index: 0,
-        scores: {},
-        selectedOption: null,
-        answeredBy: {}
-      },
-      capsule: {
-        notes: [], // { name, text, time }
-        revealed: null
-      }
+      activeGame: "bingo", turnIndex: 0, turnDeadline: 0, turnSeconds: 25, players: {},
+      gifts: { lastOpen: null, history: [] },
+      bingo: { phase: "write", secrets: {}, board: [], selectedIndex: null, bingoCount: 0, lastBingoText: "" },
+      lawyer: { duration: 20, topics: ["Ananaslı pizza yılbaşı sofrasının kralıdır", "Sabah 5 alarmı kurmak stratejidir", "Sesli mesajlar 2x dinlenmeli"], topicIndex: 0, lawyerA: "", lawyerB: "", endsAt: 0, votes: {} },
+      bomb: { topics: ["Kışın içilen sıcak şeyler", "Grupta en çok duyulan bahane", "Yılbaşında yenilen tatlılar"], topic: "Kışın içilen sıcak şeyler", holderId: "", endsAt: 0, running: false, explodedName: "" },
+      wheel: { items: ["İtiraf: 2026'daki en saçma harcaman?", "Görev: Sağındakini 10 sn öv", "Joker: Pas hakkı", "Güvenli: Kurabiye molası!"], angle: 0, spinning: false, result: "" },
+      trivia: { questions: [{ q: "Yılbaşı gecesi en erken uyuyakalma ihtimali olan kim?", options: ["Gece Kuşu", "Sessiz Kahraman", "Çaycı", "Herkes"], answer: 0, note: "Düzenle menüsünden güncelleyebilirsin." }], index: 0, scores: {}, answeredBy: {} },
+      capsule: { notes: [], revealed: null }
     };
 
     const SESSION_KEY = "yilbasi_session_v1";
     let session = loadSession();
     let currentView = "home";
     let soundEnabled = true;
-    let db = null;
-    let roomRef = null;
+    let db = null, roomRef = null;
     let roomState = structuredClone(DEFAULT_ROOM_DATA);
     let localTriviaScore = 0;
+    let localCatReward = null;
     let selectedBingoGuess = "";
+    let lastSeenOpenId = "";
 
     function loadSession() {
-      try {
-        const raw = localStorage.getItem(SESSION_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch {}
-      const fresh = {
-        sessionId: "p_" + Math.random().toString(36).slice(2, 10),
-        roomCode: "YIL2026",
-        name: ""
-      };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(fresh));
-      return fresh;
+      try { const r = localStorage.getItem(SESSION_KEY); if (r) return JSON.parse(r); } catch {}
+      const f = { sessionId: "p_" + Math.random().toString(36).slice(2, 10), roomCode: "YIL2026", name: "" };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(f));
+      return f;
     }
-
-    function saveSession() {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    }
-
+    function saveSession() { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); }
     function showToast(msg) {
       const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
+      el.textContent = msg; el.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 2300);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
-
     function toggleSound() {
       soundEnabled = !soundEnabled;
       document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 Ses Açık" : "🔇 Ses Kapalı";
     }
-
     function playTone(type = "pop") {
       if (!soundEnabled) return;
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
         const now = ctx.currentTime;
         if (type === "bingo") {
           osc.type = "triangle";
-          osc.frequency.setValueAtTime(523, now);
-          osc.frequency.setValueAtTime(659, now + 0.11);
-          osc.frequency.setValueAtTime(784, now + 0.22);
-          osc.frequency.setValueAtTime(1046, now + 0.34);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
-          osc.start(now); osc.stop(now + 0.66);
+          [523, 659, 784, 1046].forEach((f, i) => osc.frequency.setValueAtTime(f, now + i * 0.1));
+          gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+          osc.start(now); osc.stop(now + 0.62);
         } else if (type === "boom") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(180, now);
-          osc.frequency.exponentialRampToValueAtTime(48, now + 0.45);
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+          osc.type = "sawtooth"; osc.frequency.setValueAtTime(180, now); osc.frequency.exponentialRampToValueAtTime(48, now + 0.45);
+          gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
           osc.start(now); osc.stop(now + 0.5);
         } else {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(620, now);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.type = "sine"; osc.frequency.setValueAtTime(640, now);
+          gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
           osc.start(now); osc.stop(now + 0.13);
         }
       } catch {}
@@ -714,117 +446,68 @@
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         db = firebase.database();
         attachRoomListener();
-      } catch (err) {
-        setConnStatus(false, "Firebase Hatası");
-      }
+      } catch { setConnStatus(false, "Firebase Hatası"); }
     }
-
     function setConnStatus(live, text) {
-      const dot = document.getElementById("connDot");
-      const label = document.getElementById("connText");
-      dot.className = "dot " + (live ? "live" : "warn");
-      label.textContent = text;
+      document.getElementById("connDot").className = "dot " + (live ? "live" : "warn");
+      document.getElementById("connText").textContent = text;
       document.getElementById("roomLabel").textContent = `• Oda: ${session.roomCode}`;
     }
-
     function attachRoomListener() {
       if (!db) return;
       if (roomRef) roomRef.off();
       const code = (session.roomCode || "YIL2026").toUpperCase().replace(/[^A-Z0-9_-]/g, "") || "YIL2026";
-      session.roomCode = code;
-      saveSession();
+      session.roomCode = code; saveSession();
       roomRef = db.ref("rooms/" + code);
-
       roomRef.on("value", (snap) => {
         setConnStatus(true, "Canlı Oda");
         const val = snap.val();
-        if (!val) {
-          roomRef.set(DEFAULT_ROOM_DATA);
-          return;
-        }
+        if (!val) { roomRef.set(DEFAULT_ROOM_DATA); return; }
         roomState = mergeDefaults(DEFAULT_ROOM_DATA, val);
         ensureSelfRegistered();
+        const last = roomState.gifts?.lastOpen;
+        if (last && last.id && last.id !== lastSeenOpenId && last.byId !== session.sessionId) {
+          lastSeenOpenId = last.id;
+          showToast(`🎁 ${last.byName} kutuyu açtı: 🐱 ${last.catName}!`);
+        }
         render();
       }, () => setConnStatus(false, "Bağlantı Sorunu"));
     }
-
     function mergeDefaults(def, actual) {
       if (Array.isArray(def)) return Array.isArray(actual) ? actual : def;
       if (def && typeof def === "object") {
         const out = { ...def };
-        if (actual && typeof actual === "object") {
-          for (const k of Object.keys(actual)) {
-            out[k] = mergeDefaults(def[k], actual[k]);
-          }
-        }
+        if (actual && typeof actual === "object") for (const k of Object.keys(actual)) out[k] = mergeDefaults(def[k], actual[k]);
         return out;
       }
       return actual !== undefined ? actual : def;
     }
-
     function ensureSelfRegistered() {
       if (!session.name || !roomRef) return;
-      const existing = roomState.players && roomState.players[session.sessionId];
-      if (!existing || existing.name !== session.name) {
-        roomRef.child("players/" + session.sessionId).set({
-          name: session.name,
-          joinedAt: Date.now()
-        });
-      }
+      const ex = roomState.players && roomState.players[session.sessionId];
+      if (!ex || ex.name !== session.name) roomRef.child("players/" + session.sessionId).set({ name: session.name, joinedAt: Date.now() });
     }
-
     function getPlayerList() {
-      const p = roomState.players || {};
-      return Object.entries(p)
-        .map(([id, v]) => ({ id, name: v.name || "Misafir", joinedAt: v.joinedAt || 0 }))
-        .sort((a, b) => a.joinedAt - b.joinedAt);
+      return Object.entries(roomState.players || {}).map(([id, v]) => ({ id, name: v.name || "Misafir", joinedAt: v.joinedAt || 0 })).sort((a, b) => a.joinedAt - b.joinedAt);
     }
+    function getActivePlayer() { const list = getPlayerList(); return list.length ? list[roomState.turnIndex % list.length] : null; }
+    function isMyTurn() { const a = getActivePlayer(); return a && a.id === session.sessionId; }
 
-    function getActivePlayer() {
-      const list = getPlayerList();
-      if (!list.length) return null;
-      return list[roomState.turnIndex % list.length];
-    }
-
-    function isMyTurn() {
-      const active = getActivePlayer();
-      return active && active.id === session.sessionId;
-    }
-
-    function setView(view) {
-      currentView = view;
-      if (roomRef && view !== "home") {
-        roomRef.child("activeGame").set(view);
-      }
-      render();
-    }
-
+    function setView(v) { currentView = v; if (roomRef && v !== "home") roomRef.child("activeGame").set(v); render(); }
     function openJoinModal() {
       document.getElementById("inputRoomCode").value = session.roomCode || "YIL2026";
       document.getElementById("inputPlayerName").value = session.name || "";
       document.getElementById("joinModal").classList.add("open");
     }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
     function saveJoin() {
       const code = (document.getElementById("inputRoomCode").value || "YIL2026").trim().toUpperCase();
       const name = (document.getElementById("inputPlayerName").value || "").trim();
-      if (!name) {
-        showToast("Lütfen kendi adını yaz.");
-        return;
-      }
-      session.roomCode = code;
-      session.name = name;
-      saveSession();
-      closeModal("joinModal");
-      attachRoomListener();
-      ensureSelfRegistered();
+      if (!name) return showToast("Lütfen kendi adını yaz.");
+      session.roomCode = code; session.name = name; saveSession();
+      closeModal("joinModal"); attachRoomListener(); ensureSelfRegistered();
       showToast(`${name} olarak ${code} odasına katıldın!`);
     }
-
     function openEditor() {
       document.getElementById("editLawyerSec").value = roomState.lawyer.duration || 20;
       document.getElementById("editLawyerTopics").value = (roomState.lawyer.topics || []).join("\n");
@@ -833,338 +516,255 @@
       document.getElementById("editTriviaJson").value = JSON.stringify(roomState.trivia.questions || [], null, 2);
       document.getElementById("editorModal").classList.add("open");
     }
-
     function saveEditor() {
       if (!roomRef) return;
       const lines = (id) => document.getElementById(id).value.split("\n").map(s => s.trim()).filter(Boolean);
       let questions = roomState.trivia.questions;
-      try {
-        const parsed = JSON.parse(document.getElementById("editTriviaJson").value);
-        if (Array.isArray(parsed) && parsed.length) questions = parsed;
-      } catch {
-        showToast("Trivia JSON formatı hatalı, eskisi korundu.");
-      }
-      const duration = Math.max(5, Math.min(120, Number(document.getElementById("editLawyerSec").value) || 20));
+      try { const p = JSON.parse(document.getElementById("editTriviaJson").value); if (Array.isArray(p) && p.length) questions = p; } catch {}
       roomRef.update({
-        "lawyer/duration": duration,
-        "lawyer/topics": lines("editLawyerTopics"),
-        "bomb/topics": lines("editBombTopics"),
-        "wheel/items": lines("editWheelItems"),
-        "trivia/questions": questions,
-        "trivia/index": 0
+        "lawyer/duration": Math.max(5, Math.min(120, Number(document.getElementById("editLawyerSec").value) || 20)),
+        "lawyer/topics": lines("editLawyerTopics"), "bomb/topics": lines("editBombTopics"),
+        "wheel/items": lines("editWheelItems"), "trivia/questions": questions, "trivia/index": 0
       });
-      closeModal("editorModal");
-      showToast("İçerikler odaya kaydedildi.");
+      closeModal("editorModal"); showToast("İçerikler odaya kaydedildi.");
+    }
+
+    function openUnlimitedCatGift(boxLabel) {
+      const pool = CAT_REWARDS.filter(c => !localCatReward || c.name !== localCatReward.name);
+      const pick = pool[Math.floor(Math.random() * pool.length)] || CAT_REWARDS[0];
+      localCatReward = { ...pick, boxLabel, openedAt: Date.now() };
+      playTone("bingo");
+      launchConfetti();
+      if (roomRef && session.name) {
+        const entry = { id: "g_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), byId: session.sessionId, byName: session.name, catName: pick.name, boxLabel };
+        lastSeenOpenId = entry.id;
+        const hist = [...(roomState.gifts?.history || []), entry].slice(-8);
+        roomRef.child("gifts").update({ lastOpen: entry, history: hist });
+      }
+      render();
+    }
+
+    function catSvg(cat) {
+      return `
+        <svg width="78" height="78" viewBox="0 0 90 90" aria-hidden="true">
+          <polygon points="18,40 26,12 42,30" fill="${cat.coat}" stroke="#2b1316" stroke-width="2.5"/>
+          <polygon points="72,40 64,12 48,30" fill="${cat.coat}" stroke="#2b1316" stroke-width="2.5"/>
+          <polygon points="22,36 28,19 38,31" fill="${cat.ear}"/>
+          <polygon points="68,36 62,19 52,31" fill="${cat.ear}"/>
+          <ellipse cx="45" cy="52" rx="30" ry="25" fill="${cat.coat}" stroke="#2b1316" stroke-width="2.5"/>
+          <path d="M27,32 Q45,12 63,32 Z" fill="${cat.accent}" stroke="#2b1316" stroke-width="2"/>
+          <circle cx="45" cy="14" r="6" fill="#fff8e7" stroke="#2b1316" stroke-width="2"/>
+          <circle cx="34" cy="51" r="4" fill="#2b1316"/><circle cx="56" cy="51" r="4" fill="#2b1316"/>
+          <circle cx="35.3" cy="49.5" r="1.4" fill="#fff"/><circle cx="57.3" cy="49.5" r="1.4" fill="#fff"/>
+          <polygon points="45,56 41,61 49,61" fill="#e11d48"/>
+          <path d="M38,65 Q45,71 52,65" fill="none" stroke="#2b1316" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M55,75 Q68,82 78,74" fill="none" stroke="${cat.accent}" stroke-width="6" stroke-linecap="round"/>
+        </svg>`;
     }
 
     function advanceTurn() {
       if (!roomRef) return;
-      const list = getPlayerList();
-      if (!list.length) return;
-      const nextIdx = (roomState.turnIndex + 1) % list.length;
-      const sec = roomState.turnSeconds || 25;
-      roomRef.update({
-        turnIndex: nextIdx,
-        turnDeadline: Date.now() + sec * 1000,
-        "bingo/selectedIndex": null
-      });
+      const list = getPlayerList(); if (!list.length) return;
+      roomRef.update({ turnIndex: (roomState.turnIndex + 1) % list.length, turnDeadline: Date.now() + (roomState.turnSeconds || 25) * 1000, "bingo/selectedIndex": null });
       playTone("pop");
     }
+    function skipTurn() { advanceTurn(); }
 
-    function skipTurn() {
-      advanceTurn();
-    }
-
-    // --- BINGO LOGIC (18 cards, 6x3, hidden secrets) ---
+    // --- Oyun aksiyonları (öncekiyle aynı, tam uyumlu) ---
     function submitBingoSecrets() {
       if (!session.name) return openJoinModal();
-      const s1 = document.getElementById("secret1").value.trim();
-      const s2 = document.getElementById("secret2").value.trim();
+      const s1 = document.getElementById("secret1").value.trim(), s2 = document.getElementById("secret2").value.trim();
       if (!s1 || !s2) return showToast("İki gizli özellik de yazmalısın.");
-      roomRef.child("bingo/secrets/" + session.sessionId).set({
-        name: session.name,
-        items: [s1, s2]
-      });
+      roomRef.child("bingo/secrets/" + session.sessionId).set({ name: session.name, items: [s1, s2] });
       showToast("Gizli kartların kilitlendi!");
     }
-
     function buildBingoBoard() {
-      const secretsObj = roomState.bingo.secrets || {};
       const pool = [];
-      for (const [ownerId, entry] of Object.entries(secretsObj)) {
-        (entry.items || []).forEach((text, i) => {
-          if (text) pool.push({ id: `${ownerId}_${i}`, text, ownerName: entry.name, ownerId, matchedName: "", matchedBy: "" });
-        });
+      for (const [ownerId, entry] of Object.entries(roomState.bingo.secrets || {})) {
+        (entry.items || []).forEach((text, i) => { if (text) pool.push({ id: `${ownerId}_${i}`, text, ownerName: entry.name, ownerId, matchedName: "", matchedBy: "" }); });
       }
-      const jokers = [
-        "Yılbaşı gecesi en son uyuyan",
-        "Galerisinde en çok kedi/köpek fotoğrafı olan",
-        "Şarjı %5'in altında gezmeyi seven",
-        "Yeni yıl kararını şubat ayında unutan",
-        "Gruptaki en hızlı sesli mesaj atan"
-      ];
+      const jokers = ["Yılbaşı gecesi en son uyuyan", "Şarjı %5'in altında gezen", "Yeni yıl kararını şubat ayında unutan", "En hızlı sesli mesaj atan"];
       let j = 0;
-      while (pool.length < 18) {
-        pool.push({
-          id: "joker_" + j,
-          text: jokers[j % jokers.length],
-          ownerName: "Yılbaşı Jokeri",
-          ownerId: "joker",
-          matchedName: "",
-          matchedBy: ""
-        });
-        j++;
-      }
-      const shuffled = pool.sort(() => Math.random() - 0.5).slice(0, 18);
-      const sec = roomState.turnSeconds || 25;
-      roomRef.child("bingo").update({
-        phase: "play",
-        board: shuffled,
-        selectedIndex: null,
-        bingoCount: 0,
-        lastBingoText: ""
-      });
-      roomRef.update({
-        turnIndex: 0,
-        turnDeadline: Date.now() + sec * 1000
-      });
+      while (pool.length < 18) { pool.push({ id: "j_" + j, text: jokers[j % jokers.length], ownerName: "Yılbaşı Jokeri", ownerId: "joker", matchedName: "", matchedBy: "" }); j++; }
+      const board = pool.sort(() => Math.random() - 0.5).slice(0, 18);
+      roomRef.child("bingo").update({ phase: "play", board, selectedIndex: null, bingoCount: 0, lastBingoText: "" });
+      roomRef.update({ turnIndex: 0, turnDeadline: Date.now() + (roomState.turnSeconds || 25) * 1000 });
     }
-
     function checkBingoLines(board) {
-      // 6 rows x 3 cols
       let lines = 0;
-      for (let r = 0; r < 6; r++) {
-        const slice = board.slice(r * 3, r * 3 + 3);
-        if (slice.length === 3 && slice.every(c => c && c.matchedName)) lines++;
-      }
-      for (let c = 0; c < 3; c++) {
-        if (board[c]?.matchedName && board[c + 3]?.matchedName && board[c + 6]?.matchedName &&
-            board[c + 9]?.matchedName && board[c + 12]?.matchedName && board[c + 15]?.matchedName) {
-          lines++;
-        }
-      }
+      for (let r = 0; r < 6; r++) { const s = board.slice(r * 3, r * 3 + 3); if (s.length === 3 && s.every(c => c && c.matchedName)) lines++; }
+      for (let c = 0; c < 3; c++) if ([0,3,6,9,12,15].every(k => board[c + k]?.matchedName)) lines++;
       return lines;
     }
-
     function confirmBingoMatch(idx) {
       if (!isMyTurn()) return showToast("Sıra sende değil.");
       const guess = (document.getElementById("bingoGuessSelect")?.value || selectedBingoGuess || "").trim();
-      if (!guess) return showToast("Önce bir kişi adı seç.");
+      if (!guess) return showToast("Önce bir kişi seç.");
       const board = structuredClone(roomState.bingo.board || []);
       if (!board[idx]) return;
-      board[idx].matchedName = guess;
-      board[idx].matchedBy = session.name;
-
+      board[idx].matchedName = guess; board[idx].matchedBy = session.name;
       const lines = checkBingoLines(board);
-      const prevLines = roomState.bingo.bingoCount || 0;
       const updates = { "bingo/board": board, "bingo/selectedIndex": null };
-      if (lines > prevLines) {
-        updates["bingo/bingoCount"] = lines;
-        updates["bingo/lastBingoText"] = `${session.name} ${lines}. sırayı tamamladı! BİNGO!`;
-        playTone("bingo");
-        launchConfetti();
-      }
-      roomRef.update(updates);
-      advanceTurn();
+      if (lines > (roomState.bingo.bingoCount || 0)) { updates["bingo/bingoCount"] = lines; updates["bingo/lastBingoText"] = `${session.name} ${lines}. sırayı tamamladı! BİNGO!`; playTone("bingo"); launchConfetti(); }
+      roomRef.update(updates); advanceTurn();
     }
-
-    // --- LAWYER ---
     function startLawyerRound() {
-      const a = document.getElementById("lawyerA").value;
-      const b = document.getElementById("lawyerB").value;
+      const a = document.getElementById("lawyerA").value, b = document.getElementById("lawyerB").value;
       if (!a || !b || a === b) return showToast("İki farklı avukat seç.");
-      const dur = (roomState.lawyer.duration || 20) * 1000;
-      roomRef.child("lawyer").update({
-        lawyerA: a,
-        lawyerB: b,
-        endsAt: Date.now() + dur,
-        votes: {}
-      });
+      roomRef.child("lawyer").update({ lawyerA: a, lawyerB: b, endsAt: Date.now() + (roomState.lawyer.duration || 20) * 1000, votes: {} });
     }
-
     function castLawyerVote(choice) {
       if (!session.name) return openJoinModal();
-      const { lawyerA, lawyerB } = roomState.lawyer;
-      if (session.name === lawyerA || session.name === lawyerB) {
-        return showToast("Avukatlar kendi davasına oy veremez!");
-      }
-      roomRef.child("lawyer/votes/" + session.sessionId).set({ name: session.name, choice });
-      showToast("Hakim oyun kaydedildi.");
+      if (session.name === roomState.lawyer.lawyerA || session.name === roomState.lawyer.lawyerB) return showToast("Avukatlar oy veremez.");
+      roomRef.child("lawyer/votes/" + session.sessionId).set({ name: session.name, choice }); showToast("Hakim oyun kaydedildi.");
     }
-
     function nextLawyerTopic() {
-      const topics = roomState.lawyer.topics || [];
-      const nextIdx = topics.length ? ((roomState.lawyer.topicIndex || 0) + 1) % topics.length : 0;
-      roomRef.child("lawyer").update({ topicIndex: nextIdx, endsAt: 0, votes: {} });
+      const t = roomState.lawyer.topics || [];
+      roomRef.child("lawyer").update({ topicIndex: t.length ? ((roomState.lawyer.topicIndex || 0) + 1) % t.length : 0, endsAt: 0, votes: {} });
     }
-
-    // --- BOMB ---
     function startBomb() {
-      const topics = roomState.bomb.topics || ["Kışın içilen sıcak şeyler"];
-      const topic = topics[Math.floor(Math.random() * topics.length)];
-      const players = getPlayerList();
+      const topics = roomState.bomb.topics || ["Kışın içilen sıcak şeyler"], players = getPlayerList();
       const holder = players[roomState.turnIndex % Math.max(1, players.length)];
-      const fuseMs = (12 + Math.floor(Math.random() * 14)) * 1000;
-      roomRef.child("bomb").update({
-        topic,
-        holderId: holder ? holder.id : session.sessionId,
-        endsAt: Date.now() + fuseMs,
-        running: true,
-        explodedName: ""
-      });
+      roomRef.child("bomb").update({ topic: topics[Math.floor(Math.random() * topics.length)], holderId: holder ? holder.id : session.sessionId, endsAt: Date.now() + (12 + Math.floor(Math.random() * 14)) * 1000, running: true, explodedName: "" });
     }
-
     function passBomb() {
-      const players = getPlayerList();
-      if (!players.length) return;
-      const curIdx = players.findIndex(p => p.id === roomState.bomb.holderId);
-      const next = players[(curIdx + 1) % players.length];
-      const nextTurn = (roomState.turnIndex + 1) % players.length;
-      roomRef.update({ turnIndex: nextTurn });
-      roomRef.child("bomb/holderId").set(next.id);
-      playTone("pop");
+      const players = getPlayerList(); if (!players.length) return;
+      const cur = players.findIndex(p => p.id === roomState.bomb.holderId);
+      const next = players[(cur + 1) % players.length];
+      roomRef.update({ turnIndex: (roomState.turnIndex + 1) % players.length });
+      roomRef.child("bomb/holderId").set(next.id); playTone("pop");
     }
-
-    // --- WHEEL ---
     function spinWheel() {
-      const items = roomState.wheel.items || [];
-      if (!items.length || roomState.wheel.spinning) return;
-      const extra = 720 + Math.floor(Math.random() * 720);
-      const nextAngle = (roomState.wheel.angle || 0) + extra;
+      const items = roomState.wheel.items || []; if (!items.length || roomState.wheel.spinning) return;
+      const nextAngle = (roomState.wheel.angle || 0) + 720 + Math.floor(Math.random() * 720);
       const seg = 360 / items.length;
-      const normalized = (360 - ((nextAngle + 90) % 360)) % 360;
-      const chosen = items[Math.floor(normalized / seg) % items.length];
-
+      const chosen = items[Math.floor(((360 - ((nextAngle + 90) % 360)) % 360) / seg) % items.length];
       roomRef.child("wheel").update({ spinning: true, angle: nextAngle });
-      setTimeout(() => {
-        roomRef.child("wheel").update({ spinning: false, result: chosen });
-        playTone("bingo");
-        launchConfetti();
-        advanceTurn();
-      }, 2400);
+      setTimeout(() => { roomRef.child("wheel").update({ spinning: false, result: chosen }); playTone("bingo"); launchConfetti(); advanceTurn(); }, 2350);
     }
-
-    // --- TRIVIA ---
     function answerTrivia(optIdx) {
       if (!session.name) return openJoinModal();
-      const q = (roomState.trivia.questions || [])[roomState.trivia.index || 0];
-      if (!q) return;
-      const isCorrect = optIdx === q.answer;
-      if (isCorrect) {
-        localTriviaScore += 100;
-        playTone("bingo");
-        launchConfetti();
-      } else {
-        playTone("boom");
-      }
-      roomRef.child("trivia/scores/" + session.sessionId).set({
-        name: session.name,
-        score: localTriviaScore
-      });
+      const q = (roomState.trivia.questions || [])[roomState.trivia.index || 0]; if (!q) return;
+      const ok = optIdx === q.answer;
+      if (ok) { localTriviaScore += 100; playTone("bingo"); launchConfetti(); } else playTone("boom");
+      roomRef.child("trivia/scores/" + session.sessionId).set({ name: session.name, score: localTriviaScore });
       roomRef.child("trivia/answeredBy/" + session.sessionId).set(optIdx);
-      showToast(isCorrect ? "Doğru! +100 puan" : "Yanlış tahmin!");
+      showToast(ok ? "Doğru! +100 puan" : "Yanlış tahmin!");
     }
-
-    function nextTriviaQuestion() {
-      const qs = roomState.trivia.questions || [];
-      if (!qs.length) return;
-      const nextIdx = (roomState.trivia.index + 1) % qs.length;
-      roomRef.child("trivia").update({ index: nextIdx, answeredBy: {} });
-    }
-
+    function nextTriviaQuestion() { const qs = roomState.trivia.questions || []; if (qs.length) roomRef.child("trivia").update({ index: (roomState.trivia.index + 1) % qs.length, answeredBy: {} }); }
     function copyTriviaTitle() {
       const title = localTriviaScore >= 300 ? "Yılın Dedikodu Dedektifi" : localTriviaScore >= 100 ? "Ekibin Sağ Kolu" : "Çaycı Stajyeri";
-      const txt = `🎄 2026 Yılbaşı Trivia: ${session.name || "Ben"} — ${localTriviaScore} puan (${title})`;
-      navigator.clipboard?.writeText(txt);
+      navigator.clipboard?.writeText(`🎄 2026 Yılbaşı Trivia: ${session.name} — ${localTriviaScore} puan (${title})`);
       showToast("Sonucun kopyalandı!");
     }
-
-    // --- CAPSULE ---
     function addCapsuleNote() {
-      if (!session.name) return openJoinModal();
-      const input = document.getElementById("capsuleInput");
-      const text = input.value.trim();
-      if (!text) return;
-      const notes = [...(roomState.capsule.notes || []), { name: session.name, text }];
-      roomRef.child("capsule/notes").set(notes);
-      input.value = "";
-      showToast("Kapsüle bırakıldı!");
+      const inp = document.getElementById("capsuleInput"); const text = inp.value.trim(); if (!text) return;
+      roomRef.child("capsule/notes").set([...(roomState.capsule.notes || []), { name: session.name, text }]); inp.value = ""; showToast("Kapsüle bırakıldı!");
     }
-
     function revealCapsuleNote() {
-      const notes = roomState.capsule.notes || [];
-      if (!notes.length) return showToast("Kapsül henüz boş.");
-      const pick = notes[Math.floor(Math.random() * notes.length)];
-      roomRef.child("capsule/revealed").set(pick);
-      playTone("bingo");
+      const notes = roomState.capsule.notes || []; if (!notes.length) return showToast("Kapsül boş.");
+      roomRef.child("capsule/revealed").set(notes[Math.floor(Math.random() * notes.length)]); playTone("bingo");
     }
 
-    // --- RENDER ---
     function render() {
-      const container = document.getElementById("viewContainer");
-      const players = getPlayerList();
-      const active = getActivePlayer();
-
+      const container = document.getElementById("viewContainer"), players = getPlayerList(), active = getActivePlayer();
       const banner = document.getElementById("turnBanner");
       if (currentView !== "home" && active) {
         banner.style.display = "flex";
-        document.getElementById("bannerTurnText").textContent =
-          `${active.name} ${active.id === session.sessionId ? "(Sen!)" : ""}`;
-      } else {
-        banner.style.display = "none";
-      }
+        document.getElementById("bannerTurnText").textContent = `${active.name} ${active.id === session.sessionId ? "(Sen!)" : ""}`;
+      } else banner.style.display = "none";
 
       if (!session.name) {
-        container.innerHTML = `
-          <section class="hero">
-            <h1 class="serif">Hoş Geldin, Tatlı Yılbaşı Gecesi ✨</h1>
-            <p>Her telefon kendi oturumunda oynar. Başlamak için oda kodunu ve sadece kendi adını gir.</p>
-            <button class="btn btn-gold mt-3" onclick="openJoinModal()">Adımı Gir & Odaya Katıl</button>
-          </section>`;
+        container.innerHTML = `<section class="hero"><h1 class="serif">Hoş Geldin, Yılbaşı Gecesi ✨</h1><p>Oda kodunu ve sadece kendi adını girerek başla.</p><button class="btn btn-gold mt-3" onclick="openJoinModal()">Adımı Gir & Odaya Katıl</button></section>`;
         return;
       }
 
       if (currentView === "home") {
+        const recent = (roomState.gifts?.history || []).slice(-3).reverse();
         container.innerHTML = `
           <section class="hero">
             <h1 class="serif">Merhaba ${escapeHtml(session.name)} 🎁</h1>
-            <p>Oda <strong>${escapeHtml(session.roomCode)}</strong> aktif. Aşağıdan bir oyun seç; her telefon kendi ekranından devam eder.</p>
+            <p>Oda <strong>${escapeHtml(session.roomCode)}</strong> aktif. Bir oyun seç ya da alttaki ağaçtan sınırsız kedi kutusu aç.</p>
             <div class="pill-row" style="justify-content:center;">
               ${players.map(p => `<span class="pill ${active && active.id === p.id ? "active-turn" : ""}">${escapeHtml(p.name)}</span>`).join("")}
             </div>
           </section>
 
           <section class="grid-2 mt-3">
-            <button class="game-tile" onclick="setView('bingo')">
+            <button class="game-tile tile-red" onclick="setView('bingo')">
               <span class="game-badge">1. Oyun • 18 Kare</span>
               <h3 class="serif">Kişi Özellikleri Bingosu</h3>
               <p class="muted">2 gizli özellik yaz, 6×3 tahtada sırayla eşleştir, Bingo yap.</p>
+              <span class="tile-ornament">🔔</span>
             </button>
-            <button class="game-tile" onclick="setView('lawyer')">
+            <button class="game-tile tile-green" onclick="setView('lawyer')">
               <span class="game-badge pine">2. Oyun • Hakim Oyu</span>
               <h3 class="serif">Şeytanın Avukatı</h3>
               <p class="muted">İki kişi seçtiğiniz başlığı savunsun, diğerleri hakim gibi oy versin.</p>
+              <span class="tile-ornament">⚖️</span>
             </button>
-            <button class="game-tile" onclick="setView('bomb')">
+            <button class="game-tile tile-gold" onclick="setView('bomb')">
               <span class="game-badge gold">3. Oyun • Refleks</span>
               <h3 class="serif">Paslı Bomba</h3>
               <p class="muted">Süre bitmeden pasla; elinde patlayan geceye damga vursun.</p>
+              <span class="tile-ornament">💣</span>
             </button>
-            <button class="game-tile" onclick="setView('wheel')">
+            <button class="game-tile tile-red" onclick="setView('wheel')">
               <span class="game-badge">4. Oyun • Şans</span>
               <h3 class="serif">İtiraf & Cesaret Çarkı</h3>
               <p class="muted">Dönen çarktan görev, itiraf veya joker düşsün.</p>
+              <span class="tile-ornament">🎡</span>
             </button>
-            <button class="game-tile" onclick="setView('trivia')">
+            <button class="game-tile tile-green" onclick="setView('trivia')">
               <span class="game-badge pine">5. Oyun • Skorlu</span>
               <h3 class="serif">Ekip Trivia</h3>
               <p class="muted">Kendi sorularınızla yarış, unvanını kap ve kopyala.</p>
+              <span class="tile-ornament">⭐</span>
             </button>
-            <button class="game-tile" onclick="setView('capsule')">
+            <button class="game-tile tile-gold" onclick="setView('capsule')">
               <span class="game-badge gold">Kapanış</span>
               <h3 class="serif">2026 Kapsülü</h3>
               <p class="muted">Tek cümlelik not bırak, gece sonunda rastgele aç.</p>
+              <span class="tile-ornament">🕯️</span>
             </button>
+          </section>
+
+          <section class="tree-corner">
+            <div class="tree-layout">
+              <div>
+                <span class="game-badge pine">Sınırsız Sürpriz</span>
+                <h2 class="serif mt-2">Ağacın Dibindeki Kedi Kutuları</h2>
+                <p class="muted mt-2">İstediğin kutuya sınırsız bas; her seferinde farklı bir yılbaşı kedisi çıksın.</p>
+                <div class="gift-row">
+                  <button class="gift-box" onclick="openUnlimitedCatGift('Kadife Kırmızı')">🎁 Kadife Kutu</button>
+                  <button class="gift-box" onclick="openUnlimitedCatGift('Çam Kurdele')">🎀 Çam Kutusu</button>
+                  <button class="gift-box" onclick="openUnlimitedCatGift('Altın Yıldız')">✨ Yıldız Kutu</button>
+                </div>
+              </div>
+              <div class="tree-svg-wrap">
+                <svg width="132" height="142" viewBox="0 0 132 142" aria-hidden="true">
+                  <polygon points="66,6 72,22 89,22 75,32 80,48 66,38 52,48 57,32 43,22 60,22" fill="#eab308" stroke="#6f1017" stroke-width="2"/>
+                  <polygon points="66,28 24,78 108,78" fill="#19643b" stroke="#114629" stroke-width="2"/>
+                  <polygon points="66,52 16,104 116,104" fill="#1f7a48" stroke="#114629" stroke-width="2"/>
+                  <rect x="55" y="104" width="22" height="16" rx="3" fill="#6f3b22"/>
+                  <rect x="14" y="114" width="24" height="22" rx="5" fill="#9e1b24"/><rect x="24" y="114" width="4" height="22" fill="#eab308"/>
+                  <rect x="44" y="118" width="22" height="18" rx="4" fill="#eab308"/><rect x="53" y="118" width="4" height="18" fill="#9e1b24"/>
+                  <rect x="74" y="113" width="26" height="23" rx="5" fill="#19643b"/><rect x="85" y="113" width="4" height="23" fill="#fff8e7"/>
+                  <circle cx="52" cy="68" r="5" fill="#e11d48"/><circle cx="78" cy="72" r="5" fill="#eab308"/><circle cx="42" cy="94" r="5" fill="#fff8e7"/><circle cx="88" cy="92" r="5" fill="#e11d48"/>
+                </svg>
+              </div>
+            </div>
+            ${localCatReward ? `
+              <div class="cat-reward-card">
+                ${catSvg(localCatReward)}
+                <div style="flex:1;min-width:190px;">
+                  <div class="pill active-turn">${escapeHtml(localCatReward.boxLabel)} kutusundan çıktı</div>
+                  <h3 class="serif mt-2">🐱 ${escapeHtml(localCatReward.name)}</h3>
+                  <div class="muted">${escapeHtml(localCatReward.title)} — ${escapeHtml(localCatReward.power)}</div>
+                  <button class="btn btn-gold btn-sm mt-2" onclick="openUnlimitedCatGift(localCatReward.boxLabel)">Bir Kedi Daha Çek</button>
+                </div>
+              </div>` : ""}
+            ${recent.length ? `<div class="muted mt-2">Odadaki son kediler: ${recent.map(r => `<strong>${escapeHtml(r.byName)}</strong> → ${escapeHtml(r.catName)}`).join(" • ")}</div>` : ""}
           </section>`;
         return;
       }
@@ -1178,316 +778,135 @@
     }
 
     function renderBingo(container, players) {
-      const b = roomState.bingo || {};
-      const mySecret = (b.secrets || {})[session.sessionId];
-      const secretCount = Object.keys(b.secrets || {}).length;
-
-      let html = `
-        <div class="card">
-          <div class="row-gap" style="justify-content:space-between;">
-            <h2 class="serif">Kişi Özellikleri Bingosu (6×3)</h2>
-            <button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button>
-          </div>
-          <p class="muted mt-2">Kilitlenen oyuncu: <strong>${secretCount}</strong> • Bingo sayısı: <strong>${b.bingoCount || 0}</strong></p>
-          ${b.lastBingoText ? `<div class="pill active-turn mt-2">🎉 ${escapeHtml(b.lastBingoText)}</div>` : ""}
-
-          <div class="row-gap mt-3">
-            <button class="btn btn-soft btn-sm" onclick="roomRef.child('bingo/phase').set('write')">1. Gizli Yazım</button>
-            <button class="btn btn-pine btn-sm" onclick="buildBingoBoard()">2. 18 Kartı Karıştır & Başlat</button>
-            <button class="btn btn-gold btn-sm" onclick="roomRef.child('bingo/phase').set('reveal')">Gerçek Sahipleri Aç</button>
-          </div>
-        </div>`;
-
+      const b = roomState.bingo || {}, mySecret = (b.secrets || {})[session.sessionId];
+      let html = `<div class="card"><div class="row-gap" style="justify-content:space-between;"><h2 class="serif">Kişi Özellikleri Bingosu (6×3)</h2><button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button></div>
+        <p class="muted mt-2">Kilitlenen: <strong>${Object.keys(b.secrets || {}).length}</strong> • Bingo: <strong>${b.bingoCount || 0}</strong></p>
+        ${b.lastBingoText ? `<div class="pill active-turn mt-2">🎉 ${escapeHtml(b.lastBingoText)}</div>` : ""}
+        <div class="row-gap mt-3">
+          <button class="btn btn-soft btn-sm" onclick="roomRef.child('bingo/phase').set('write')">1. Gizli Yazım</button>
+          <button class="btn btn-pine btn-sm" onclick="buildBingoBoard()">2. 18 Kartı Karıştır</button>
+          <button class="btn btn-gold btn-sm" onclick="roomRef.child('bingo/phase').set('reveal')">Gerçek Sahipleri Aç</button>
+        </div></div>`;
       if (b.phase === "write") {
-        html += `
-          <div class="card">
-            <h3 class="serif">Gizli Özelliklerin (Kimse Görmez)</h3>
-            <div class="field mt-3">
-              <label>1. Özellik</label>
-              <input id="secret1" type="text" value="${escapeHtml(mySecret?.items?.[0] || "")}" placeholder="Örn: 5 alarm kurup hepsini erteler" />
-            </div>
-            <div class="field">
-              <label>2. Özellik</label>
-              <input id="secret2" type="text" value="${escapeHtml(mySecret?.items?.[1] || "")}" placeholder="Örn: Kahvesini soğuyana kadar unutur" />
-            </div>
-            <button class="btn btn-primary" onclick="submitBingoSecrets()">Kartlarımı Kilitle</button>
-          </div>`;
+        html += `<div class="card"><h3 class="serif">Gizli Özelliklerin</h3>
+          <div class="field mt-3"><label>1. Özellik</label><input id="secret1" type="text" value="${escapeHtml(mySecret?.items?.[0] || "")}" /></div>
+          <div class="field"><label>2. Özellik</label><input id="secret2" type="text" value="${escapeHtml(mySecret?.items?.[1] || "")}" /></div>
+          <button class="btn btn-primary" onclick="submitBingoSecrets()">Kartlarımı Kilitle</button></div>`;
       } else {
-        const board = b.board || [];
-        const sel = b.selectedIndex;
-        html += `
-          <div class="card">
-            <div class="row-gap">
-              <select id="bingoGuessSelect" style="flex:1;" onchange="selectedBingoGuess = this.value">
-                <option value="">Eşleştireceğin kişiyi seç...</option>
-                ${players.map(p => `<option value="${escapeHtml(p.name)}" ${selectedBingoGuess === p.name ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
-              </select>
-              <button class="btn btn-primary btn-sm" ${sel == null || !isMyTurn() ? "disabled" : ""} onclick="confirmBingoMatch(${sel})">Onayla & Sıra Devret</button>
-            </div>
-            <div class="bingo-grid">
-              ${board.map((cell, i) => `
-                <button class="bingo-cell ${cell.matchedName ? "matched" : ""} ${sel === i ? "selected" : ""}"
-                  onclick="roomRef.child('bingo/selectedIndex').set(${i})">
-                  <div class="bingo-text">${escapeHtml(cell.text)}</div>
-                  ${cell.matchedName ? `<div class="bingo-owner">✓ ${escapeHtml(cell.matchedName)}</div>` : `<div class="muted" style="font-size:10.5px;">Kare #${i + 1}</div>`}
-                  ${b.phase === "reveal" ? `<div class="bingo-real">Sahibi: ${escapeHtml(cell.ownerName)}</div>` : ""}
-                </button>`).join("")}
-            </div>
-          </div>`;
+        const board = b.board || [], sel = b.selectedIndex;
+        html += `<div class="card"><div class="row-gap">
+          <select id="bingoGuessSelect" style="flex:1;" onchange="selectedBingoGuess = this.value">
+            <option value="">Kişi seç...</option>
+            ${players.map(p => `<option value="${escapeHtml(p.name)}" ${selectedBingoGuess === p.name ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
+          </select>
+          <button class="btn btn-primary btn-sm" ${sel == null || !isMyTurn() ? "disabled" : ""} onclick="confirmBingoMatch(${sel})">Onayla</button>
+        </div><div class="bingo-grid">${board.map((cell, i) => `
+          <button class="bingo-cell ${cell.matchedName ? "matched" : ""} ${sel === i ? "selected" : ""}" onclick="roomRef.child('bingo/selectedIndex').set(${i})">
+            <div class="bingo-text">${escapeHtml(cell.text)}</div>
+            ${cell.matchedName ? `<div class="bingo-owner">✓ ${escapeHtml(cell.matchedName)}</div>` : `<div class="muted" style="font-size:10.5px;">#${i + 1}</div>`}
+            ${b.phase === "reveal" ? `<div class="bingo-real">Sahibi: ${escapeHtml(cell.ownerName)}</div>` : ""}
+          </button>`).join("")}</div></div>`;
       }
       container.innerHTML = html;
     }
 
     function renderLawyer(container, players) {
-      const l = roomState.lawyer || {};
-      const topic = (l.topics || [])[l.topicIndex || 0] || "Başlık eklenmemiş";
-      const votes = Object.values(l.votes || {});
-      const countA = votes.filter(v => v.choice === "A").length;
-      const countB = votes.filter(v => v.choice === "B").length;
-      const countD = votes.filter(v => v.choice === "draw").length;
-
-      container.innerHTML = `
-        <div class="card">
-          <div class="row-gap" style="justify-content:space-between;">
-            <h2 class="serif">Şeytanın Avukatı</h2>
-            <button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button>
-          </div>
-          <p class="mt-3" style="font-size:17px;font-weight:700;">“${escapeHtml(topic)}”</p>
-          <div class="grid-2 mt-3">
-            <select id="lawyerA">
-              <option value="">1. Avukat seç...</option>
-              ${players.map(p => `<option value="${escapeHtml(p.name)}" ${l.lawyerA === p.name ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
-            </select>
-            <select id="lawyerB">
-              <option value="">2. Avukat seç...</option>
-              ${players.map(p => `<option value="${escapeHtml(p.name)}" ${l.lawyerB === p.name ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
-            </select>
-          </div>
-          <div class="row-gap mt-3">
-            <button class="btn btn-primary" onclick="startLawyerRound()">Savunmayı Başlat (${l.duration || 20}s)</button>
-            <button class="btn btn-soft" onclick="nextLawyerTopic()">Sonraki Başlık</button>
-          </div>
+      const l = roomState.lawyer || {}, topic = (l.topics || [])[l.topicIndex || 0] || "Başlık yok", votes = Object.values(l.votes || {});
+      container.innerHTML = `<div class="card"><div class="row-gap" style="justify-content:space-between;"><h2 class="serif">Şeytanın Avukatı</h2><button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button></div>
+        <p class="mt-3" style="font-size:17px;font-weight:700;">“${escapeHtml(topic)}”</p>
+        <div class="grid-2 mt-3">
+          <select id="lawyerA"><option value="">1. Avukat</option>${players.map(p => `<option value="${escapeHtml(p.name)}" ${l.lawyerA === p.name ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}</select>
+          <select id="lawyerB"><option value="">2. Avukat</option>${players.map(p => `<option value="${escapeHtml(p.name)}" ${l.lawyerB === p.name ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}</select>
         </div>
-        <div class="card">
-          <h3 class="serif">Hakim Oylaması (Oynamayanlar)</h3>
-          <div class="row-gap mt-3">
-            <button class="btn btn-pine" style="flex:1;" onclick="castLawyerVote('A')">${escapeHtml(l.lawyerA || "Avukat 1")} (${countA})</button>
-            <button class="btn btn-primary" style="flex:1;" onclick="castLawyerVote('B')">${escapeHtml(l.lawyerB || "Avukat 2")} (${countB})</button>
-            <button class="btn btn-gold" onclick="castLawyerVote('draw')">Berabere (${countD})</button>
-          </div>
-        </div>`;
+        <div class="row-gap mt-3"><button class="btn btn-primary" onclick="startLawyerRound()">Başlat (${l.duration || 20}s)</button><button class="btn btn-soft" onclick="nextLawyerTopic()">Sonraki Başlık</button></div></div>
+        <div class="card"><h3 class="serif">Hakim Oylaması</h3><div class="row-gap mt-3">
+          <button class="btn btn-pine" style="flex:1;" onclick="castLawyerVote('A')">${escapeHtml(l.lawyerA || "Avukat 1")} (${votes.filter(v => v.choice === "A").length})</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="castLawyerVote('B')">${escapeHtml(l.lawyerB || "Avukat 2")} (${votes.filter(v => v.choice === "B").length})</button>
+          <button class="btn btn-gold" onclick="castLawyerVote('draw')">Berabere (${votes.filter(v => v.choice === "draw").length})</button>
+        </div></div>`;
     }
 
     function renderBomb(container, players) {
-      const bomb = roomState.bomb || {};
-      const holder = players.find(p => p.id === bomb.holderId);
-      const isHolder = bomb.holderId === session.sessionId;
-      container.innerHTML = `
-        <div class="card" style="text-align:center;">
-          <div class="row-gap" style="justify-content:space-between;">
-            <h2 class="serif">Paslı Bomba</h2>
-            <button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button>
-          </div>
-          <div class="pill mt-3">Konu: ${escapeHtml(bomb.topic || "Hazır")}</div>
-          <h3 class="serif mt-3" style="font-size:24px;">💣 ${escapeHtml(holder ? holder.name : "Kimse")}</h3>
-          ${bomb.explodedName ? `<div class="pill mt-2" style="background:var(--candy-soft);color:var(--bordeaux-dark);">💥 Patladı: ${escapeHtml(bomb.explodedName)}</div>` : ""}
-          <div class="row-gap mt-3" style="justify-content:center;">
-            <button class="btn btn-primary" onclick="startBomb()">Yeni Bomba Kur</button>
-            <button class="btn btn-gold" ${!bomb.running || !isHolder ? "disabled" : ""} onclick="passBomb()">PAS! (Sırayı Devret)</button>
-          </div>
-        </div>`;
+      const bomb = roomState.bomb || {}, holder = players.find(p => p.id === bomb.holderId);
+      container.innerHTML = `<div class="card" style="text-align:center;"><div class="row-gap" style="justify-content:space-between;"><h2 class="serif">Paslı Bomba</h2><button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button></div>
+        <div class="pill mt-3">Konu: ${escapeHtml(bomb.topic || "Hazır")}</div>
+        <h3 class="serif mt-3" style="font-size:24px;">💣 ${escapeHtml(holder ? holder.name : "Kimse")}</h3>
+        ${bomb.explodedName ? `<div class="pill mt-2">💥 Patladı: ${escapeHtml(bomb.explodedName)}</div>` : ""}
+        <div class="row-gap mt-3" style="justify-content:center;"><button class="btn btn-primary" onclick="startBomb()">Yeni Bomba</button><button class="btn btn-gold" ${!bomb.running || bomb.holderId !== session.sessionId ? "disabled" : ""} onclick="passBomb()">PAS!</button></div></div>`;
     }
 
     function renderWheel(container) {
       const w = roomState.wheel || {};
-      container.innerHTML = `
-        <div class="card" style="text-align:center;">
-          <div class="row-gap" style="justify-content:space-between;">
-            <h2 class="serif">İtiraf & Cesaret Çarkı</h2>
-            <button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button>
-          </div>
-          <div class="wheel-wrap">
-            <div class="wheel-pointer"></div>
-            <canvas id="wheelCanvas" width="320" height="320" style="transform:rotate(${w.angle || 0}deg);transition:transform 2.35s cubic-bezier(0.18,0.89,0.32,1);"></canvas>
-            <button class="btn btn-primary" ${w.spinning ? "disabled" : ""} onclick="spinWheel()">Çarkı Çevir</button>
-          </div>
-          ${w.result ? `<div class="pill active-turn" style="font-size:14px;">${escapeHtml(w.result)}</div>` : ""}
-        </div>`;
+      container.innerHTML = `<div class="card" style="text-align:center;"><div class="row-gap" style="justify-content:space-between;"><h2 class="serif">İtiraf & Cesaret Çarkı</h2><button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button></div>
+        <div class="wheel-wrap"><div class="wheel-pointer"></div><canvas id="wheelCanvas" width="320" height="320" style="transform:rotate(${w.angle || 0}deg);transition:transform 2.35s cubic-bezier(0.18,0.89,0.32,1);"></canvas><button class="btn btn-primary" ${w.spinning ? "disabled" : ""} onclick="spinWheel()">Çarkı Çevir</button></div>
+        ${w.result ? `<div class="pill active-turn" style="font-size:14px;">${escapeHtml(w.result)}</div>` : ""}</div>`;
       drawWheel();
     }
-
     function drawWheel() {
-      const canvas = document.getElementById("wheelCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const items = roomState.wheel.items || ["İtiraf", "Görev"];
-      const colors = ["#7a1f36", "#1f5c47", "#c98a2e", "#d95d7b", "#571224", "#2d7d62"];
-      const n = items.length;
-      const arc = (Math.PI * 2) / n;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (let i = 0; i < n; i++) {
-        const start = i * arc;
-        ctx.beginPath();
-        ctx.moveTo(160, 160);
-        ctx.arc(160, 160, 154, start, start + arc);
-        ctx.fillStyle = colors[i % colors.length];
-        ctx.fill();
-        ctx.save();
-        ctx.translate(160, 160);
-        ctx.rotate(start + arc / 2);
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 12px sans-serif";
-        ctx.fillText(String(items[i]).slice(0, 18), 44, 4);
-        ctx.restore();
-      }
+      const c = document.getElementById("wheelCanvas"); if (!c) return;
+      const ctx = c.getContext("2d"), items = roomState.wheel.items || ["İtiraf", "Görev"], colors = ["#9e1b24", "#19643b", "#d49b27", "#c82838", "#6f1017", "#268251"];
+      const arc = (Math.PI * 2) / items.length; ctx.clearRect(0, 0, 320, 320);
+      items.forEach((it, i) => {
+        const s = i * arc; ctx.beginPath(); ctx.moveTo(160, 160); ctx.arc(160, 160, 154, s, s + arc);
+        ctx.fillStyle = colors[i % colors.length]; ctx.fill(); ctx.save(); ctx.translate(160, 160); ctx.rotate(s + arc / 2);
+        ctx.fillStyle = "#fff8e7"; ctx.font = "bold 12px sans-serif"; ctx.fillText(String(it).slice(0, 18), 44, 4); ctx.restore();
+      });
     }
 
     function renderTrivia(container) {
-      const t = roomState.trivia || {};
-      const qs = t.questions || [];
-      const q = qs[t.index || 0];
-      const myChoice = (t.answeredBy || {})[session.sessionId];
+      const t = roomState.trivia || {}, qs = t.questions || [], q = qs[t.index || 0], myChoice = (t.answeredBy || {})[session.sessionId];
       const scores = Object.values(t.scores || {}).sort((a, b) => b.score - a.score);
-
-      container.innerHTML = `
-        <div class="card">
-          <div class="row-gap" style="justify-content:space-between;">
-            <h2 class="serif">Ekip Trivia</h2>
-            <button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button>
-          </div>
-          <p class="muted mt-2">Senin puanın: <strong>${localTriviaScore}</strong> • Soru ${(t.index || 0) + 1}/${qs.length || 1}</p>
-          ${q ? `
-            <h3 class="serif mt-3">${escapeHtml(q.q)}</h3>
-            <div class="row-gap mt-3" style="flex-direction:column;">
-              ${(q.options || []).map((opt, idx) => {
-                let cls = "option-btn";
-                if (myChoice !== undefined) {
-                  if (idx === q.answer) cls += " correct";
-                  else if (idx === myChoice) cls += " wrong";
-                }
-                return `<button class="${cls}" ${myChoice !== undefined ? "disabled" : ""} onclick="answerTrivia(${idx})">${escapeHtml(opt)}</button>`;
-              }).join("")}
-            </div>
-            ${q.note ? `<p class="muted mt-2">${escapeHtml(q.note)}</p>` : ""}
-          ` : ""}
-          <div class="row-gap mt-3">
-            <button class="btn btn-pine" onclick="nextTriviaQuestion()">Sonraki Soru</button>
-            <button class="btn btn-gold" onclick="copyTriviaTitle()">Sonucumu Kopyala</button>
-          </div>
-          <div class="mt-3">
-            <strong style="font-size:13px;">Skor Tablosu</strong>
-            ${scores.map(s => `<div class="list-item"><span>${escapeHtml(s.name)}</span><strong>${s.score}</strong></div>`).join("")}
-          </div>
-        </div>`;
+      container.innerHTML = `<div class="card"><div class="row-gap" style="justify-content:space-between;"><h2 class="serif">Ekip Trivia</h2><button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button></div>
+        <p class="muted mt-2">Puanın: <strong>${localTriviaScore}</strong> • Soru ${(t.index || 0) + 1}/${qs.length || 1}</p>
+        ${q ? `<h3 class="serif mt-3">${escapeHtml(q.q)}</h3><div class="row-gap mt-3" style="flex-direction:column;">${(q.options || []).map((o, i) => `<button class="option-btn ${myChoice !== undefined ? (i === q.answer ? "correct" : i === myChoice ? "wrong" : "") : ""}" ${myChoice !== undefined ? "disabled" : ""} onclick="answerTrivia(${i})">${escapeHtml(o)}</button>`).join("")}</div>` : ""}
+        <div class="row-gap mt-3"><button class="btn btn-pine" onclick="nextTriviaQuestion()">Sonraki Soru</button><button class="btn btn-gold" onclick="copyTriviaTitle()">Sonucumu Kopyala</button></div>
+        <div class="mt-3">${scores.map(s => `<div class="list-item"><span>${escapeHtml(s.name)}</span><strong>${s.score}</strong></div>`).join("")}</div></div>`;
     }
 
     function renderCapsule(container) {
-      const cap = roomState.capsule || {};
-      const notes = cap.notes || [];
-      container.innerHTML = `
-        <div class="card">
-          <div class="row-gap" style="justify-content:space-between;">
-            <h2 class="serif">2026 Kapsülü</h2>
-            <button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button>
-          </div>
-          <div class="row-gap mt-3">
-            <input id="capsuleInput" type="text" style="flex:1;" placeholder="Tek cümlelik dilek, tahmin veya itiraf..." />
-            <button class="btn btn-primary" onclick="addCapsuleNote()">Bırak</button>
-          </div>
-          <button class="btn btn-gold mt-3" onclick="revealCapsuleNote()">Kapsülden Rastgele Aç (${notes.length})</button>
-          ${cap.revealed ? `
-            <div class="card" style="background:var(--gold-soft);">
-              <strong>${escapeHtml(cap.revealed.name)}:</strong> “${escapeHtml(cap.revealed.text)}”
-            </div>` : ""}
-        </div>`;
+      const cap = roomState.capsule || {}, notes = cap.notes || [];
+      container.innerHTML = `<div class="card"><div class="row-gap" style="justify-content:space-between;"><h2 class="serif">2026 Kapsülü</h2><button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button></div>
+        <div class="row-gap mt-3"><input id="capsuleInput" type="text" style="flex:1;" placeholder="Tek cümlelik not..." /><button class="btn btn-primary" onclick="addCapsuleNote()">Bırak</button></div>
+        <button class="btn btn-gold mt-3" onclick="revealCapsuleNote()">Rastgele Aç (${notes.length})</button>
+        ${cap.revealed ? `<div class="card" style="background:var(--gold-soft);"><strong>${escapeHtml(cap.revealed.name)}:</strong> “${escapeHtml(cap.revealed.text)}”</div>` : ""}</div>`;
     }
 
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
+    function escapeHtml(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
 
-    // --- TIMERS & BOMB EXPLOSION ---
     setInterval(() => {
-      const now = Date.now();
-      const deadline = roomState.turnDeadline || 0;
-      const rem = Math.max(0, Math.ceil((deadline - now) / 1000));
+      const now = Date.now(), d = roomState.turnDeadline || 0, rem = Math.max(0, Math.ceil((d - now) / 1000));
       const chip = document.getElementById("bannerTimer");
-      if (chip) {
-        chip.textContent = deadline ? `${rem}s` : "--s";
-        chip.className = "timer-chip" + (rem > 0 && rem <= 5 ? " danger" : "");
-      }
-      if (deadline && now >= deadline && isMyTurn() && currentView === "bingo" && roomState.bingo?.phase === "play") {
-        advanceTurn();
-      }
+      if (chip) { chip.textContent = d ? `${rem}s` : "--s"; chip.className = "timer-chip" + (rem > 0 && rem <= 5 ? " danger" : ""); }
+      if (d && now >= d && isMyTurn() && currentView === "bingo" && roomState.bingo?.phase === "play") advanceTurn();
       const bomb = roomState.bomb;
       if (bomb && bomb.running && bomb.endsAt && now >= bomb.endsAt && bomb.holderId === session.sessionId) {
-        const me = (roomState.players || {})[session.sessionId]?.name || session.name;
-        roomRef?.child("bomb").update({ running: false, explodedName: me });
-        playTone("boom");
-        launchConfetti();
+        roomRef?.child("bomb").update({ running: false, explodedName: session.name }); playTone("boom"); launchConfetti();
       }
     }, 500);
 
-    // --- SNOW & CONFETTI ---
-    const snowC = document.getElementById("snowCanvas");
-    const snowCtx = snowC.getContext("2d");
-    const flakes = Array.from({ length: 42 }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
-      r: 1.5 + Math.random() * 2.8,
-      s: 0.5 + Math.random() * 1.1
-    }));
+    const snowC = document.getElementById("snowCanvas"), snowCtx = snowC.getContext("2d");
+    const flakes = Array.from({ length: 42 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1.5 + Math.random() * 2.8, s: 0.5 + Math.random() * 1.1 }));
     (function snowLoop() {
-      snowC.width = window.innerWidth;
-      snowC.height = window.innerHeight;
-      snowCtx.clearRect(0, 0, snowC.width, snowC.height);
-      snowCtx.fillStyle = "rgba(255,255,255,0.85)";
-      for (const f of flakes) {
-        snowCtx.beginPath();
-        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        snowCtx.fill();
-        f.y += f.s;
-        if (f.y > snowC.height) { f.y = -5; f.x = Math.random() * snowC.width; }
-      }
+      snowC.width = innerWidth; snowC.height = innerHeight; snowCtx.clearRect(0, 0, snowC.width, snowC.height);
+      snowCtx.fillStyle = "rgba(255,248,231,0.88)";
+      for (const f of flakes) { snowCtx.beginPath(); snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2); snowCtx.fill(); f.y += f.s; if (f.y > snowC.height) { f.y = -5; f.x = Math.random() * snowC.width; } }
       requestAnimationFrame(snowLoop);
     })();
 
     function launchConfetti() {
-      const c = document.getElementById("confettiCanvas");
-      const ctx = c.getContext("2d");
-      c.width = window.innerWidth;
-      c.height = window.innerHeight;
-      const palette = ["#7a1f36", "#1f5c47", "#c98a2e", "#d95d7b", "#fff"];
-      const parts = Array.from({ length: 90 }, () => ({
-        x: Math.random() * c.width,
-        y: -20 - Math.random() * 120,
-        vx: (Math.random() - 0.5) * 5,
-        vy: 3 + Math.random() * 5,
-        size: 6 + Math.random() * 6,
-        color: palette[Math.floor(Math.random() * palette.length)],
-        rot: Math.random() * 6
-      }));
+      const c = document.getElementById("confettiCanvas"), ctx = c.getContext("2d");
+      c.width = innerWidth; c.height = innerHeight;
+      const pal = ["#9e1b24", "#19643b", "#eab308", "#fff8e7"];
+      const parts = Array.from({ length: 90 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * 120, vx: (Math.random() - 0.5) * 5, vy: 3 + Math.random() * 5, size: 6 + Math.random() * 6, color: pal[Math.floor(Math.random() * pal.length)], rot: Math.random() * 6 }));
       let frame = 0;
-      function tick() {
+      (function tick() {
         ctx.clearRect(0, 0, c.width, c.height);
-        for (const p of parts) {
-          p.x += p.vx; p.y += p.vy; p.rot += 0.14;
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
-          ctx.restore();
-        }
-        frame++;
-        if (frame < 95) requestAnimationFrame(tick);
-        else ctx.clearRect(0, 0, c.width, c.height);
-      }
-      tick();
+        for (const p of parts) { p.x += p.vx; p.y += p.vy; p.rot += 0.14; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65); ctx.restore(); }
+        if (++frame < 95) requestAnimationFrame(tick); else ctx.clearRect(0, 0, c.width, c.height);
+      })();
     }
 
-    initFirebase();
-    render();
+    initFirebase(); render();
   </script>
 </body>
 </html>
