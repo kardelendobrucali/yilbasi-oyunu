@@ -411,7 +411,15 @@
   revealStepIntervalMs: 5000
 },
       lawyer: { duration: 20, topics: ["Ananaslı pizza yılbaşı sofrasının kralıdır", "Sabah 5 alarmı kurmak stratejidir", "Sesli mesajlar 2x dinlenmeli"], topicIndex: 0, lawyerA: "", lawyerB: "", endsAt: 0, votes: {} },
-      bomb: { topics: ["Kışın içilen sıcak şeyler", "Grupta en çok duyulan bahane", "Yılbaşında yenilen tatlılar"], topic: "Kışın içilen sıcak şeyler", holderId: "", endsAt: 0, running: false, explodedName: "" },
+      bomb: {
+  duration: 20, // varsayılan süre (sn)
+  topics: ["Kışın içilen sıcak şeyler", "Grupta en çok duyulan bahane", "Yılbaşında yenilen tatlılar"],
+  topic: "Kışın içilen sıcak şeyler",
+  holderId: "",
+  endsAt: 0,
+  running: false,
+  explodedName: ""
+},
       wheel: { items: ["İtiraf: 2026'daki en saçma harcaman?", "Görev: Sağındakini 10 sn öv", "Joker: Pas hakkı", "Güvenli: Kurabiye molası!"], angle: 0, spinning: false, result: "" },
       trivia: { questions: [{ q: "Yılbaşı gecesi en erken uyuyakalma ihtimali olan kim?", options: ["Gece Kuşu", "Sessiz Kahraman", "Çaycı", "Herkes"], answer: 0, note: "Düzenle menüsünden güncelleyebilirsin." }], index: 0, scores: {}, answeredBy: {} },
       capsule: { notes: [], revealed: null }
@@ -1121,11 +1129,30 @@ function resetLawyerRound(keepTopic = true) {
 function nextLawyerTopic() {
   resetLawyerRound(false);
 }
-    function startBomb() {
-      const topics = roomState.bomb.topics || ["Kışın içilen sıcak şeyler"], players = getPlayerList();
-      const holder = players[roomState.turnIndex % Math.max(1, players.length)];
-      roomRef.child("bomb").update({ topic: topics[Math.floor(Math.random() * topics.length)], holderId: holder ? holder.id : session.sessionId, endsAt: Date.now() + (12 + Math.floor(Math.random() * 14)) * 1000, running: true, explodedName: "" });
-    }
+    function setBombDuration(sec) {
+  if (!roomRef) return;
+  const clean = Math.max(5, Math.min(180, Number(sec) || 20));
+  roomRef.child("bomb/duration").set(clean);
+  showToast(`Bomba süresi ${clean}s olarak ayarlandı.`);
+}
+
+function startBomb() {
+  if (!roomRef) return;
+  const bombCfg = roomState.bomb || {};
+  const topics = bombCfg.topics || ["Kışın içilen sıcak şeyler"];
+  const players = getPlayerList();
+  const holder = players[roomState.turnIndex % Math.max(1, players.length)];
+  const sec = Math.max(5, Math.min(180, Number(bombCfg.duration) || 20));
+
+  roomRef.child("bomb").update({
+    duration: sec,
+    topic: topics[Math.floor(Math.random() * topics.length)],
+    holderId: holder ? holder.id : session.sessionId,
+    endsAt: Date.now() + sec * 1000,
+    running: true,
+    explodedName: ""
+  });
+}
     function passBomb() {
       const players = getPlayerList(); if (!players.length) return;
       const cur = players.findIndex(p => p.id === roomState.bomb.holderId);
@@ -1416,13 +1443,40 @@ function renderLawyer(container, players) {
 }
 
     function renderBomb(container, players) {
-      const bomb = roomState.bomb || {}, holder = players.find(p => p.id === bomb.holderId);
-      container.innerHTML = `<div class="card" style="text-align:center;"><div class="row-gap" style="justify-content:space-between;"><h2 class="serif">Paslı Bomba</h2><button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button></div>
-        <div class="pill mt-3">Konu: ${escapeHtml(bomb.topic || "Hazır")}</div>
-        <h3 class="serif mt-3" style="font-size:24px;">💣 ${escapeHtml(holder ? holder.name : "Kimse")}</h3>
-        ${bomb.explodedName ? `<div class="pill mt-2">💥 Patladı: ${escapeHtml(bomb.explodedName)}</div>` : ""}
-        <div class="row-gap mt-3" style="justify-content:center;"><button class="btn btn-primary" onclick="startBomb()">Yeni Bomba</button><button class="btn btn-gold" ${!bomb.running || bomb.holderId !== session.sessionId ? "disabled" : ""} onclick="passBomb()">PAS!</button></div></div>`;
-    }
+  const bomb = roomState.bomb || {};
+  const holder = players.find(p => p.id === bomb.holderId);
+  const duration = Number(bomb.duration) || 20;
+  const rem = bomb.running && bomb.endsAt
+    ? Math.max(0, Math.ceil((Number(bomb.endsAt) - Date.now()) / 1000))
+    : duration;
+
+  container.innerHTML = `
+    <div class="card" style="text-align:center;">
+      <div class="row-gap" style="justify-content:space-between;">
+        <h2 class="serif">Paslı Bomba</h2>
+        <button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button>
+      </div>
+
+      <div class="row-gap mt-3" style="justify-content:center;">
+        <span class="pill">Konu: ${escapeHtml(bomb.topic || "Hazır")}</span>
+        <span class="timer-chip ${bomb.running && rem <= 5 ? "danger" : ""}" id="bombTimerChip">${rem}s</span>
+      </div>
+
+      <h3 class="serif mt-3" style="font-size:24px;">💣 ${escapeHtml(holder ? holder.name : "Kimse")}</h3>
+      ${bomb.explodedName ? `<div class="pill mt-2">💥 Patladı: ${escapeHtml(bomb.explodedName)}</div>` : ""}
+
+      <div class="row-gap mt-3" style="justify-content:center;">
+        <button class="btn btn-primary" onclick="startBomb()">Yeni Bomba (${duration}s)</button>
+        <button class="btn btn-gold" ${!bomb.running || bomb.holderId !== session.sessionId ? "disabled" : ""} onclick="passBomb()">PAS!</button>
+      </div>
+
+      <div class="row-gap mt-3" style="justify-content:center;">
+        <label class="muted" for="bombDurationInput">Süre (sn):</label>
+        <input id="bombDurationInput" type="number" min="5" max="180" value="${duration}" style="width:92px;text-align:center;" />
+        <button class="btn btn-soft btn-sm" onclick="setBombDuration(document.getElementById('bombDurationInput').value)">Süreyi Kaydet</button>
+      </div>
+    </div>`;
+}
 
     function renderWheel(container) {
       const w = roomState.wheel || {};
@@ -1476,11 +1530,17 @@ function renderLawyer(container, players) {
   }
 }
       
-      const bomb = roomState.bomb;
-      if (bomb && bomb.running && bomb.endsAt && now >= bomb.endsAt && bomb.holderId === session.sessionId) {
-        roomRef?.child("bomb").update({ running: false, explodedName: session.name }); playTone("boom"); launchConfetti();
-      }
-    }, 500);
+     const bomb = roomState.bomb;
+if (bomb) {
+  const bChip = document.getElementById("bombTimerChip");
+  if (bChip) {
+    const bRem = bomb.running && bomb.endsAt
+      ? Math.max(0, Math.ceil((Number(bomb.endsAt) - now) / 1000))
+      : (Number(bomb.duration) || 20);
+    bChip.textContent = `${bRem}s`;
+    bChip.className = "timer-chip" + (bomb.running && bRem <= 5 ? " danger" : "");
+  }
+}
 
     const snowC = document.getElementById("snowCanvas"), snowCtx = snowC.getContext("2d");
     const flakes = Array.from({ length: 42 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1.5 + Math.random() * 2.8, s: 0.5 + Math.random() * 1.1 }));
