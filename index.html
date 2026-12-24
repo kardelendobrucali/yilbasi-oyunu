@@ -1516,31 +1516,38 @@ function renderLawyer(container, players) {
 
     function escapeHtml(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
 
-    setInterval(() => {
+   setInterval(() => {
       const now = Date.now(), d = roomState.turnDeadline || 0, rem = Math.max(0, Math.ceil((d - now) / 1000));
       const chip = document.getElementById("bannerTimer");
       if (chip) { chip.textContent = d ? `${rem}s` : "--s"; chip.className = "timer-chip" + (rem > 0 && rem <= 5 ? " danger" : ""); }
+
       if (roomState.bingo?.phase === "reveal") {
-  const step = getRevealStepCount();
-  if (step !== lastPlayedRevealStep) {
-    lastPlayedRevealStep = step;
-    playTone(step >= 9 ? "bingo" : "pop");
-    if (step >= 9) launchConfetti();
-    if (currentView === "bingo") render();
-  }
-}
-      
-     const bomb = roomState.bomb;
-if (bomb) {
-  const bChip = document.getElementById("bombTimerChip");
-  if (bChip) {
-    const bRem = bomb.running && bomb.endsAt
-      ? Math.max(0, Math.ceil((Number(bomb.endsAt) - now) / 1000))
-      : (Number(bomb.duration) || 20);
-    bChip.textContent = `${bRem}s`;
-    bChip.className = "timer-chip" + (bomb.running && bRem <= 5 ? " danger" : "");
-  }
-}
+        const step = getRevealStepCount();
+        if (step !== lastPlayedRevealStep) {
+          lastPlayedRevealStep = step;
+          playTone(step >= 9 ? "bingo" : "pop");
+          if (step >= 9) launchConfetti();
+          if (currentView === "bingo") render();
+        }
+      }
+
+      const bomb = roomState.bomb;
+      if (bomb) {
+        const bChip = document.getElementById("bombTimerChip");
+        if (bChip) {
+          const bRem = bomb.running && bomb.endsAt
+            ? Math.max(0, Math.ceil((Number(bomb.endsAt) - now) / 1000))
+            : (Number(bomb.duration) || 20);
+          bChip.textContent = `${bRem}s`;
+          bChip.className = "timer-chip" + (bomb.running && bRem <= 5 ? " danger" : "");
+        }
+        if (bomb.running && bomb.endsAt && now >= bomb.endsAt && bomb.holderId === session.sessionId) {
+          roomRef?.child("bomb").update({ running: false, explodedName: session.name });
+          playTone("boom");
+          launchConfetti();
+        }
+      }
+    }, 500);
 
     const snowC = document.getElementById("snowCanvas"), snowCtx = snowC.getContext("2d");
     const flakes = Array.from({ length: 42 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1.5 + Math.random() * 2.8, s: 0.5 + Math.random() * 1.1 }));
