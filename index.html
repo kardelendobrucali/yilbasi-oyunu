@@ -1054,16 +1054,42 @@ function renderBingo(container, players) {
 
   container.innerHTML = html;
 }
-    function startLawyerRound() {
-      const a = document.getElementById("lawyerA").value, b = document.getElementById("lawyerB").value;
-      if (!a || !b || a === b) return showToast("İki farklı avukat seç.");
-      roomRef.child("lawyer").update({ lawyerA: a, lawyerB: b, endsAt: Date.now() + (roomState.lawyer.duration || 20) * 1000, votes: {} });
-    }
-    function castLawyerVote(choice) {
-      if (!session.name) return openJoinModal();
-      if (session.name === roomState.lawyer.lawyerA || session.name === roomState.lawyer.lawyerB) return showToast("Avukatlar oy veremez.");
-      roomRef.child("lawyer/votes/" + session.sessionId).set({ name: session.name, choice }); showToast("Hakim oyun kaydedildi.");
-    }
+    
+  function startLawyerRound() {
+  if (!roomRef) return;
+  const a = document.getElementById("lawyerA")?.value || "";
+  const b = document.getElementById("lawyerB")?.value || "";
+  if (!a || !b || a === b) return showToast("İki farklı avukat seç.");
+
+  const sec = Math.max(5, Math.min(120, Number(roomState.lawyer?.duration) || 20));
+  roomRef.child("lawyer").update({
+    lawyerA: a,
+    lawyerB: b,
+    endsAt: Date.now() + sec * 1000,
+    votes: {},
+    revealed: false
+  });
+  playTone("pop");
+  showToast(`Savunma başladı (${sec}s)!`);
+}
+
+function castLawyerVote(choice) {
+  if (!session.name) return openJoinModal();
+  const l = roomState.lawyer || {};
+  if (session.name === l.lawyerA || session.name === l.lawyerB) {
+    return showToast("Avukatlar oy veremez.");
+  }
+  if (l.revealed) {
+    return showToast("Bu turun oylaması tamamlandı.");
+  }
+  roomRef.child("lawyer/votes/" + session.sessionId).set({
+    name: session.name,
+    choice,
+    votedAt: Date.now()
+  });
+  playTone("pop");
+  showToast("Hakim oyun gizlice kaydedildi.");
+}
     function nextLawyerTopic() {
       const t = roomState.lawyer.topics || [];
       roomRef.child("lawyer").update({ topicIndex: t.length ? ((roomState.lawyer.topicIndex || 0) + 1) % t.length : 0, endsAt: 0, votes: {} });
@@ -1224,21 +1250,100 @@ function renderBingo(container, players) {
     }
 
 
-    function renderLawyer(container, players) {
-      const l = roomState.lawyer || {}, topic = (l.topics || [])[l.topicIndex || 0] || "Başlık yok", votes = Object.values(l.votes || {});
-      container.innerHTML = `<div class="card"><div class="row-gap" style="justify-content:space-between;"><h2 class="serif">Şeytanın Avukatı</h2><button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button></div>
-        <p class="mt-3" style="font-size:17px;font-weight:700;">“${escapeHtml(topic)}”</p>
-        <div class="grid-2 mt-3">
-          <select id="lawyerA"><option value="">1. Avukat</option>${players.map(p => `<option value="${escapeHtml(p.name)}" ${l.lawyerA === p.name ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}</select>
-          <select id="lawyerB"><option value="">2. Avukat</option>${players.map(p => `<option value="${escapeHtml(p.name)}" ${l.lawyerB === p.name ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}</select>
-        </div>
-        <div class="row-gap mt-3"><button class="btn btn-primary" onclick="startLawyerRound()">Başlat (${l.duration || 20}s)</button><button class="btn btn-soft" onclick="nextLawyerTopic()">Sonraki Başlık</button></div></div>
-        <div class="card"><h3 class="serif">Hakim Oylaması</h3><div class="row-gap mt-3">
-          <button class="btn btn-pine" style="flex:1;" onclick="castLawyerVote('A')">${escapeHtml(l.lawyerA || "Avukat 1")} (${votes.filter(v => v.choice === "A").length})</button>
-          <button class="btn btn-primary" style="flex:1;" onclick="castLawyerVote('B')">${escapeHtml(l.lawyerB || "Avukat 2")} (${votes.filter(v => v.choice === "B").length})</button>
-          <button class="btn btn-gold" onclick="castLawyerVote('draw')">Berabere (${votes.filter(v => v.choice === "draw").length})</button>
-        </div></div>`;
+function renderLawyer(container, players) {
+  const l = roomState.lawyer || {};
+  const topic = (l.topics || [])[l.topicIndex || 0] || "Başlık yok";
+  const votesObj = l.votes || {};
+  const votes = Object.values(votesObj);
+
+  const lawyerA = l.lawyerA || "";
+  const lawyerB = l.lawyerB || "";
+  const isLawyer = session.name && (session.name === lawyerA || session.name === lawyerB);
+  const myVote = votesObj[session.sessionId]?.choice || "";
+
+  // Avukatlar hariç oy vermesi gereken hakim listesi
+  const eligibleJudges = players.filter(p => p.name !== lawyerA && p.name !== lawyerB);
+  const judgeIds = new Set(eligibleJudges.map(p => p.id));
+  const validVotes = Object.entries(votesObj)
+    .filter(([pid]) => eligibleJudges.length === 0 || judgeIds.has(pid))
+    .map(([, v]) => v);
+
+  const remainingSec = l.endsAt ? Math.max(0, Math.ceil((l.endsAt - Date.now()) / 1000)) : 0;
+  const timeExpired = Boolean(l.endsAt && Date.now() >= l.endsAt);
+  const allJudgesVoted = Boolean(lawyerA && lawyerB && eligibleJudges.length > 0 && validVotes.length >= eligibleJudges.length);
+  const showResults = Boolean(l.revealed || allJudgesVoted || (timeExpired && validVotes.length > 0));
+
+  if (allJudgesVoted && !l.revealed && roomRef) {
+    roomRef.child("lawyer/revealed").set(true);
+  }
+
+  let countA = 0, countB = 0, countDraw = 0;
+  for (const v of validVotes) {
+    if (v.choice === "A") countA++;
+    else if (v.choice === "B") countB++;
+    else countDraw++;
+  }
+
+  let winnerText = "";
+  if (showResults) {
+    if (countA > countB && countA >= countDraw) {
+      winnerText = `🏆 Kazanan: ${lawyerA} (${countA} oy)`;
+    } else if (countB > countA && countB >= countDraw) {
+      winnerText = `🏆 Kazanan: ${lawyerB} (${countB} oy)`;
+    } else {
+      winnerText = `🤝 Berabere! (${lawyerA}: ${countA}, ${lawyerB}: ${countB}, Berabere: ${countDraw})`;
     }
+  }
+
+  container.innerHTML = `
+    <div class="card">
+      <div class="row-gap" style="justify-content:space-between;">
+        <h2 class="serif">Şeytanın Avukatı</h2>
+        <button class="btn btn-soft btn-sm" onclick="setView('home')">← Menü</button>
+      </div>
+      <p class="mt-3" style="font-size:17px;font-weight:700;">“${escapeHtml(topic)}”</p>
+      <div class="row-gap mt-2">
+        <span class="timer-chip ${remainingSec > 0 && remainingSec <= 5 ? "danger" : ""}" id="lawyerTimerChip">
+          ${l.endsAt ? `${remainingSec}s` : `${l.duration || 20}s`}
+        </span>
+        <span class="pill">Hakim oyu: ${validVotes.length}/${eligibleJudges.length}</span>
+        ${isLawyer ? `<span class="pill active-turn">Sen Avukatsın (Oy yok)</span>` : ""}
+      </div>
+      <div class="grid-2 mt-3">
+        <select id="lawyerA"><option value="">1. Avukat</option>${players.map(p => `<option value="${escapeHtml(p.name)}" ${lawyerA === p.name ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}</select>
+        <select id="lawyerB"><option value="">2. Avukat</option>${players.map(p => `<option value="${escapeHtml(p.name)}" ${lawyerB === p.name ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}</select>
+      </div>
+      <div class="row-gap mt-3">
+        <button class="btn btn-primary" onclick="startLawyerRound()">Süre Başlat (${l.duration || 20}s)</button>
+        <button class="btn btn-soft" onclick="nextLawyerTopic()">Sonraki Başlık</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-gap" style="justify-content:space-between;">
+        <h3 class="serif">Hakim Oylaması</h3>
+        <span class="muted">${showResults ? "Sonuçlar açık" : "Oylar gizli"}</span>
+      </div>
+      <div class="row-gap mt-3">
+        <button class="btn btn-pine" style="flex:1;" ${isLawyer || showResults ? "disabled" : ""} onclick="castLawyerVote('A')">
+          ${escapeHtml(lawyerA || "Avukat 1")} ${showResults ? `(${countA})` : (myVote === "A" ? "✓ Oy Verildi" : "")}
+        </button>
+        <button class="btn btn-primary" style="flex:1;" ${isLawyer || showResults ? "disabled" : ""} onclick="castLawyerVote('B')">
+          ${escapeHtml(lawyerB || "Avukat 2")} ${showResults ? `(${countB})` : (myVote === "B" ? "✓ Oy Verildi" : "")}
+        </button>
+        <button class="btn btn-gold" ${isLawyer || showResults ? "disabled" : ""} onclick="castLawyerVote('draw')">
+          Berabere ${showResults ? `(${countDraw})` : (myVote === "draw" ? "✓" : "")}
+        </button>
+      </div>
+      ${showResults ? `
+        <div class="card" style="background:var(--gold-soft);border-color:var(--gold);margin-top:14px;">
+          <div style="font-size:16px;font-weight:800;">${escapeHtml(winnerText)}</div>
+          <div class="muted mt-2">
+            ${escapeHtml(lawyerA)}: ${countA} • ${escapeHtml(lawyerB)}: ${countB} • Berabere: ${countDraw}
+          </div>
+        </div>` : `<p class="muted mt-3">Tüm hakimler oy verince (veya süre bitince) kazanan otomatik açıklanır.</p>`}
+    </div>`;
+}
 
     function renderBomb(container, players) {
       const bomb = roomState.bomb || {}, holder = players.find(p => p.id === bomb.holderId);
