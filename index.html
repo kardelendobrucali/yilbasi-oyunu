@@ -8,23 +8,74 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --cream: #fff8f0;
-      --cream-2: #f7eadc;
-      --card: rgba(255, 253, 249, 0.94);
-      --ink: #2c161b;
-      --muted: #6e4e54;
-      --bordeaux: #7a1f36;
-      --bordeaux-dark: #571224;
-      --pine: #1f5c47;
-      --pine-soft: #e4f3ec;
-      --gold: #c98a2e;
-      --gold-soft: #fff0d1;
-      --candy: #d95d7b;
-      --candy-soft: #ffe4eb;
-      --border: rgba(122, 31, 54, 0.14);
-      --shadow: 0 12px 30px rgba(74, 24, 38, 0.10);
+   :root {
+      --cream: #f5ebd9;        /* sıcak bej */
+      --cream-2: #ead8bc;      /* koyu bej */
+      --card: rgba(252, 246, 236, 0.95);
+      --ink: #2b1316;
+      --muted: #6b4947;
+      --bordeaux: #9e1b24;     /* yılbaşı kırmızısı */
+      --bordeaux-dark: #6f1017;
+      --pine: #19643b;         /* çam yeşili */
+      --pine-soft: #dff2e7;
+      --gold: #d49b27;         /* sıcak altın */
+      --gold-soft: #faecc8;
+      --candy: #c82838;        /* parlak kırmızı vurgu */
+      --candy-soft: #fce2e5;
+      --border: rgba(158, 27, 36, 0.18);
+      --shadow: 0 12px 30px rgba(68, 17, 22, 0.12);
       --radius: 20px;
+    }
+
+    /* Yanıp sönen yılbaşı LED zinciri */
+    .string-lights {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 0 10px 8px;
+      margin-top: -4px;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .bulb {
+      position: relative;
+      width: 10px;
+      height: 15px;
+      border-radius: 50% 50% 45% 45%;
+      flex: 0 0 auto;
+      animation: ledBlink 1.8s infinite ease-in-out;
+    }
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 2px;
+      width: 6px;
+      height: 5px;
+      border-radius: 2px;
+      background: #2f2421;
+    }
+    .bulb.red    { background: #e11d48; color: #fb7185; animation-delay: 0s; }
+    .bulb.green  { background: #16a34a; color: #4ade80; animation-delay: 0.45s; }
+    .bulb.gold   { background: #eab308; color: #fde047; animation-delay: 0.9s; }
+    .bulb.beige  { background: #fff3d6; color: #fef9c3; animation-delay: 1.35s; }
+
+    @keyframes ledBlink {
+      0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 10px currentColor, 0 0 18px currentColor;
+        transform: translateY(0);
+      }
+      50% {
+        opacity: 0.35;
+        box-shadow: 0 0 2px currentColor;
+        transform: translateY(1px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bulb { animation: none; }
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -36,7 +87,7 @@
         radial-gradient(circle at 12% 8%, rgba(217, 93, 123, 0.16), transparent 42%),
         radial-gradient(circle at 88% 14%, rgba(31, 92, 71, 0.15), transparent 45%),
         radial-gradient(circle at 50% 100%, rgba(201, 138, 46, 0.18), transparent 52%),
-        linear-gradient(180deg, #fdf4e8 0%, #f7e6d4 100%);
+        linear-gradient(180deg, #f5ebd9 0%, #e8d5b7 100%);
       color: var(--ink);
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
       overflow-x: hidden;
@@ -400,6 +451,12 @@
   <canvas id="confettiCanvas"></canvas>
 
   <div class="app-shell">
+    <div class="string-lights" aria-hidden="true">
+      <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span><span class="bulb beige"></span>
+      <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span><span class="bulb beige"></span>
+      <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span><span class="bulb beige"></span>
+      <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span><span class="bulb beige"></span>
+    </div>
     <header class="topbar">
       <div class="brand" onclick="setView('home')">
         <div class="ribbon">🎄</div>
