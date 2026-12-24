@@ -1055,7 +1055,7 @@ function renderBingo(container, players) {
   container.innerHTML = html;
 }
     
-  function startLawyerRound() {
+ function startLawyerRound() {
   if (!roomRef) return;
   const a = document.getElementById("lawyerA")?.value || "";
   const b = document.getElementById("lawyerB")?.value || "";
@@ -1072,7 +1072,8 @@ function renderBingo(container, players) {
   playTone("pop");
   showToast(`Savunma başladı (${sec}s)!`);
 }
-    function revealLawyerWinner() {
+
+function revealLawyerWinner() {
   if (!roomRef) return;
   roomRef.child("lawyer/revealed").set(true);
   playTone("bingo");
@@ -1082,12 +1083,13 @@ function renderBingo(container, players) {
 function castLawyerVote(choice) {
   if (!session.name) return openJoinModal();
   const l = roomState.lawyer || {};
-  if (session.name === l.lawyerA || session.name === l.lawyerB) {
-    return showToast("Avukatlar oy veremez.");
+  const isLawyer = session.name === l.lawyerA || session.name === l.lawyerB;
+  if (isLawyer) return showToast("Avukatlar oy veremez.");
+  if (l.revealed) return showToast("Bu turun oylaması tamamlandı.");
+  if (!l.endsAt || Date.now() < Number(l.endsAt)) {
+    return showToast("Savunma süresi bitmeden oy verilemez.");
   }
-  if (l.revealed) {
-    return showToast("Bu turun oylaması tamamlandı.");
-  }
+
   roomRef.child("lawyer/votes/" + session.sessionId).set({
     name: session.name,
     choice,
@@ -1096,10 +1098,28 @@ function castLawyerVote(choice) {
   playTone("pop");
   showToast("Hakim oyun gizlice kaydedildi.");
 }
-    function nextLawyerTopic() {
-      const t = roomState.lawyer.topics || [];
-      roomRef.child("lawyer").update({ topicIndex: t.length ? ((roomState.lawyer.topicIndex || 0) + 1) % t.length : 0, endsAt: 0, votes: {} });
-    }
+
+function resetLawyerRound(keepTopic = true) {
+  if (!roomRef) return;
+  const l = roomState.lawyer || {};
+  const topics = l.topics || [];
+  const nextIndex = keepTopic
+    ? (l.topicIndex || 0)
+    : (topics.length ? ((l.topicIndex || 0) + 1) % topics.length : 0);
+
+  roomRef.child("lawyer").update({
+    topicIndex: nextIndex,
+    endsAt: 0,
+    votes: {},
+    revealed: false
+  });
+  playTone("pop");
+  showToast(keepTopic ? "Oylama sıfırlandı." : "Yeni başlığa geçildi.");
+}
+
+function nextLawyerTopic() {
+  resetLawyerRound(false);
+}
     function startBomb() {
       const topics = roomState.bomb.topics || ["Kışın içilen sıcak şeyler"], players = getPlayerList();
       const holder = players[roomState.turnIndex % Math.max(1, players.length)];
@@ -1146,7 +1166,7 @@ function castLawyerVote(choice) {
 
     function render() {
       clearInterval(window._lawyerTick);
-  clearInterval(window._lawyerTick);
+ 
 
   const container = document.getElementById("viewContainer"), players = getPlayerList(), active = getActivePlayer();
   const banner = document.getElementById("turnBanner");
@@ -1261,7 +1281,8 @@ function castLawyerVote(choice) {
 
 function renderLawyer(container, players) {
   const l = roomState.lawyer || {};
-  const topic = (l.topics || [])[l.topicIndex || 0] || "Başlık yok";
+  const topics = l.topics || [];
+  const topic = topics[l.topicIndex || 0] || "Başlık yok";
   const votesObj = l.votes || {};
 
   const lawyerA = l.lawyerA || "";
@@ -1276,24 +1297,24 @@ function renderLawyer(container, players) {
     .filter(([pid]) => eligibleJudges.length === 0 || judgeIds.has(pid))
     .map(([, v]) => v);
 
-  const hasTimerStarted = Boolean(l.endsAt);
-  const remainingSec = hasTimerStarted ? Math.max(0, Math.ceil((Number(l.endsAt) - Date.now()) / 1000)) : 0;
-  const timeExpired = Boolean(hasTimerStarted && Date.now() >= Number(l.endsAt));
+  const endsAtMs = Number(l.endsAt || 0);
+  const hasTimerStarted = endsAtMs > 0;
+  const nowMs = Date.now();
+  const remainingSec = hasTimerStarted ? Math.max(0, Math.ceil((endsAtMs - nowMs) / 1000)) : 0;
+  const timeExpired = hasTimerStarted && nowMs >= endsAtMs;
 
-  // Süre bitince oylama açılır; sonuçlar sadece "Kazananı Aç" butonuyla görünür
   const showResults = Boolean(l.revealed);
   const canVote = Boolean(hasTimerStarted && timeExpired && !isLawyer && !showResults);
+
   const lockReason = showResults
     ? "Sonuçlar açık"
-    : !l.endsAt
+    : !hasTimerStarted
       ? "Kilitli: süre başlamadı"
-      : Date.now() < Number(l.endsAt)
+      : !timeExpired
         ? `Kilitli: ${remainingSec}s kaldı`
         : isLawyer
           ? "Kilitli: avukatsın"
           : "Oylama açık";
-
-  
 
   let countA = 0, countB = 0, countDraw = 0;
   for (const v of validVotes) {
@@ -1317,11 +1338,9 @@ function renderLawyer(container, players) {
     ? "Önce savunma süresini başlat; süre bitince oylama açılacak."
     : !timeExpired
       ? `Savunma sürüyor — oylama süre bitince açılacak (${remainingSec}s).`
-      : showResults
-        ? "Oylama tamamlandı, sonuçlar açık."
-        : isLawyer
-          ? "Avukatlar oy veremez; hakimlerin oylarını bekleniyor."
-          : "Süre bitti! Hakim oylarını verebilirsin.";
+      : isLawyer
+        ? "Avukatlar oy veremez; hakimlerin oylarını bekleniyor."
+        : "Süre bitti! Hakim oylarını verebilirsin.";
 
   container.innerHTML = `
     <div class="card">
@@ -1364,8 +1383,9 @@ function renderLawyer(container, players) {
         </button>
       </div>
       ${timeExpired && !showResults ? `
-        <div class="mt-3">
+        <div class="row-gap mt-3">
           <button class="btn btn-gold" onclick="revealLawyerWinner()">🏆 Kazananı Aç</button>
+          <button class="btn btn-soft" onclick="resetLawyerRound(true)">Oylamayı Sıfırla</button>
         </div>` : ""}
       ${showResults ? `
         <div class="card" style="background:var(--gold-soft);border-color:var(--gold);margin-top:14px;">
@@ -1373,13 +1393,14 @@ function renderLawyer(container, players) {
           <div class="muted mt-2">
             ${escapeHtml(lawyerA || "Avukat 1")}: ${countA} • ${escapeHtml(lawyerB || "Avukat 2")}: ${countB} • Berabere: ${countDraw}
           </div>
+          <button class="btn btn-soft mt-3" onclick="resetLawyerRound(true)">Yeni Oylama Aç</button>
         </div>` : `<p class="muted mt-3">${escapeHtml(voteHint)}</p>`}
     </div>`;
 
   clearInterval(window._lawyerTick);
   if (hasTimerStarted && !timeExpired && !showResults) {
     window._lawyerTick = setInterval(() => {
-      const rem = Math.max(0, Math.ceil((Number(l.endsAt) - Date.now()) / 1000));
+      const rem = Math.max(0, Math.ceil((endsAtMs - Date.now()) / 1000));
       const chip = document.getElementById("lawyerTimerChip");
       if (chip) {
         chip.textContent = `${rem}s`;
